@@ -117,6 +117,7 @@
   gear.onclick = () => settings_.classList.toggle('open');
   op.oninput = () => { settings.opacity = +op.value; applyOpacity(settings.opacity); store.set('settings', settings); };
   const settings_ = document.getElementById('settings');
+  window.__TAURI__.event.listen('open-settings', () => settings_.classList.add('open'));
 
   // autoSave debounces disk writes; flush when the widget loses focus so a kill never loses much.
   window.addEventListener('blur', () => store && store.save());
