@@ -1,7 +1,7 @@
 [package]
-name = "notes-widget"
+name = "sigilpad"
 version = "0.1.0"
-description = "A Tauri App"
+description = "Sigilpad: a desktop notes widget"
 authors = ["you"]
 license = ""
 repository = ""
