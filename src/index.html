@@ -17,9 +17,10 @@
   #add:focus { box-shadow: 0 0 0 1.5px var(--accent); }
   #list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
   .note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: rgba(255,255,255,.08); }
+  .note.dragging { opacity: .5; }
   .note.over-top { box-shadow: 0 -2px 0 var(--accent); }
   .note.over-bottom { box-shadow: 0 2px 0 var(--accent); }
-  .grip { cursor: grab; opacity: .3; user-select: none; line-height: 1.4; }
+  .grip { touch-action: none; cursor: grab; opacity: .3; user-select: none; line-height: 1.4; }
   .note:hover .grip { opacity: .7; }
   .text { flex: 1; outline: 0; word-break: break-word; line-height: 1.4; min-height: 1.4em; }
   .note.done .text { text-decoration: line-through; opacity: .5; }
@@ -46,14 +47,43 @@
     notes.forEach((n, i) => list.append(card(n, i)));
   }
 
+  // Pointer-based reorder: native HTML5 drag never started with a real mouse in this WebView2 window.
+  function startDrag(e, grip, el, from) {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    let target = null, after = false;
+    const clear = () => list.querySelectorAll('.note').forEach(n => n.classList.remove('over-top', 'over-bottom'));
+    grip.onpointermove = ev => {
+      clear();
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.note');
+      target = hit && hit !== el ? hit : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      after = ev.clientY > r.top + r.height / 2;
+      target.classList.add(after ? 'over-bottom' : 'over-top');
+    };
+    const end = commit => {
+      grip.onpointermove = grip.onpointerup = grip.onpointercancel = null;
+      clear(); el.classList.remove('dragging');
+      if (!commit || !target) return;
+      const moved = notes[from], dest = notes[+target.dataset.i];
+      notes.splice(from, 1);
+      notes.splice(notes.indexOf(dest) + (after ? 1 : 0), 0, moved);
+      persist(); render();
+    };
+    grip.onpointerup = () => end(true);
+    grip.onpointercancel = () => end(false);
+  }
+
   function card(n, i) {
     const el = document.createElement('div');
     el.className = 'note' + (n.done ? ' done' : '');
     el.dataset.i = i;
 
     const grip = document.createElement('span');
-    grip.className = 'grip'; grip.textContent = '⠿'; grip.draggable = true;
-    grip.ondragstart = e => { e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.setDragImage(el, 0, 0); };
+    grip.className = 'grip'; grip.textContent = '⠿';
+    grip.onpointerdown = e => startDrag(e, grip, el, i);
 
     const box = document.createElement('input');
     box.type = 'checkbox'; box.checked = n.done;
@@ -72,24 +102,6 @@
     const del = document.createElement('button');
     del.className = 'del'; del.textContent = '✕'; del.title = 'Delete';
     del.onclick = () => { notes.splice(notes.indexOf(n), 1); persist(); render(); };
-
-    el.ondragover = e => {
-      e.preventDefault();
-      const after = e.clientY > el.getBoundingClientRect().top + el.offsetHeight / 2;
-      el.classList.toggle('over-top', !after); el.classList.toggle('over-bottom', after);
-    };
-    el.ondragleave = () => el.classList.remove('over-top', 'over-bottom');
-    el.ondrop = e => {
-      e.preventDefault();
-      const after = el.classList.contains('over-bottom');
-      const from = +e.dataTransfer.getData('text/plain');
-      el.classList.remove('over-top', 'over-bottom');
-      const moved = notes[from];
-      if (!moved || moved === n) { render(); return; }
-      notes.splice(from, 1);
-      notes.splice(notes.indexOf(n) + (after ? 1 : 0), 0, moved);
-      persist(); render();
-    };
 
     el.append(grip, box, text, del);
     return el;
