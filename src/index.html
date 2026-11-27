@@ -19,6 +19,8 @@
   input[type=range], input[type=checkbox] { accent-color: var(--accent); }
   ::placeholder { color: inherit; opacity: .5; }
   [hidden] { display: none !important; }
+  /* scrollbars take the theme's text colour instead of the Windows grey */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 35%, transparent) transparent; }
 
   .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 10px 10px; gap: 6px; }
   .page h2 { margin: 2px 0 4px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
@@ -37,6 +39,13 @@
   .tab .x { flex: none; width: 18px; height: 18px; margin-left: 4px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; padding: 0; opacity: 0; }
   .tab:hover .x { opacity: .7; } .tab .x:hover { opacity: 1; background: var(--hover); }
   .tab .x svg { width: 12px; height: 12px; }
+  /* more tabs than fit: faded edges, mouse-wheel scrolling and a menu button that lists every open tab */
+  #tabs.fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 18px); mask-image: linear-gradient(to right, transparent, #000 18px); }
+  #tabs.fade-r { -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); }
+  #tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+  .dd.ico { align-self: center; margin-bottom: 1px; }
+  .dd.ico .dd-btn { width: 24px; padding: 0; justify-content: center; border: 0; background: none; opacity: .7; }
+  .dd.ico .dd-btn:hover { opacity: 1; background: var(--hover); }
   .tab.dragging { opacity: .4; }
   .tab.over-l { box-shadow: -2px 0 0 var(--accent); }
   .tab.over-r { box-shadow: 2px 0 0 var(--accent); }
@@ -46,11 +55,15 @@
   .dd-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; box-sizing: border-box; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
   .dd-btn:hover { opacity: 1; background: var(--hover); }
   .dd-btn svg { width: 14px; height: 14px; opacity: .7; }
-  .dd-list { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(var(--card), var(--card)), rgb(var(--bg)); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .dd-list { max-height: 220px; overflow-y: auto; position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--fg); background: linear-gradient(var(--card), var(--card)), rgba(var(--bg), calc(.6 + var(--opacity) * .4)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
   .dd.right .dd-list { left: auto; right: 0; }
   .dd-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; font-size: 13px; text-align: left; white-space: nowrap; opacity: .85; }
   .dd-item:hover { background: var(--hover); opacity: 1; }
   .dd-item.sel { color: var(--accent); opacity: 1; }
+  .dd-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dd-x { flex: none; width: 18px; height: 18px; margin-right: -4px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; opacity: 0; }
+  .dd-item:hover .dd-x { opacity: .7; } .dd-x:hover { opacity: 1 !important; background: var(--hover); }
+  .dd-x svg { width: 12px; height: 12px; }
   .dd-item .sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
 
   /* editor */
@@ -157,18 +170,24 @@
   const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
   // One dropdown for the whole app. Items use mousedown preventDefault so opening a menu never steals the text selection.
-  function dropdown(items, onPick, { label } = {}) {
+  function dropdown(items, onPick, { label, icon, onRemove } = {}) {
     const wrap = mk('div', { className: 'dd' }), btn = mk('button', { className: 'dd-btn', type: 'button' }), list = mk('div', { className: 'dd-list', hidden: true });
     let value = null;
     const away = e => { if (!wrap.contains(e.target)) close(); };
     const close = () => { list.hidden = true; document.removeEventListener('pointerdown', away, true); };
     const paint = () => {
-      btn.replaceChildren(label ?? items.find(i => i.value === value)?.label ?? '');
-      btn.insertAdjacentHTML('beforeend', ICON_CHEV);
+      if (icon) btn.innerHTML = icon;
+      else { btn.replaceChildren(label ?? items.find(i => i.value === value)?.label ?? ''); btn.insertAdjacentHTML('beforeend', ICON_CHEV); }
       list.replaceChildren(...items.map(it => {
         const b = mk('button', { className: 'dd-item' + (it.value === value ? ' sel' : ''), type: 'button' });
         if (it.swatch) b.append(mk('span', { className: 'sw', style: 'background:' + it.swatch }));
-        b.append(it.label);
+        b.append(mk('span', { className: 'dd-lbl', textContent: it.label }));
+        if (onRemove) {
+          // A cross on each row; the menu stays open so several can be closed in a row.
+          const x = mk('span', { className: 'dd-x', innerHTML: ICON_X, title: 'Close note (it stays in the library)' });
+          x.onclick = e => { e.stopPropagation(); onRemove(it.value); };
+          b.append(x);
+        }
         b.onmousedown = e => e.preventDefault();
         b.onclick = () => { close(); onPick(it.value); };
         return b;
@@ -178,6 +197,8 @@
     btn.onclick = () => { if (!list.hidden) return close(); list.hidden = false; document.addEventListener('pointerdown', away, true); };
     wrap.append(btn, list);
     wrap.setValue = v => { value = v; paint(); };
+    wrap.setItems = a => { items = a; paint(); };
+    wrap.close = close;
     paint();
     return wrap;
   }
@@ -338,7 +359,30 @@
       tabs.append(tab);
     }
     tabs.querySelector('.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    updateTabs();
   }
+
+  // When the tabs overflow: show the menu button and fade the edge that has more tabs behind it.
+  const tabsMore = dropdown([], id => select(notes.find(n => n.id === id)), { icon: ICON_CHEV, onRemove: id => closeNote(notes.find(n => n.id === id)) });
+  tabsMore.classList.add('right', 'ico');
+  tabsMore.title = 'All open notes';
+  tabsMore.hidden = true;
+  tabrow.append(tabsMore);
+  function updateTabs() {
+    const over = tabs.scrollWidth > tabs.clientWidth + 1;
+    tabsMore.hidden = !over;
+    if (!over) tabsMore.close();
+    tabs.classList.toggle('fade-l', over && tabs.scrollLeft > 1);
+    tabs.classList.toggle('fade-r', over && tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 1);
+    if (over) {
+      tabsMore.setItems(openNotes().map(n => ({ value: n.id, label: labelOf(n) })));
+      if (current) tabsMore.setValue(current.id);
+    }
+  }
+  tabs.addEventListener('scroll', updateTabs);
+  window.addEventListener('resize', updateTabs);
+  // A mouse wheel only scrolls up and down, so turn it into sideways scrolling over the tabs.
+  tabs.addEventListener('wheel', e => { if (e.deltaY && !e.deltaX) { tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
   // Pointer-based reorder (native HTML5 drag never started with a real mouse in this WebView2 window).
   // A press that moves less than 6px is a click that selects the tab.
