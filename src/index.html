@@ -100,7 +100,8 @@
   .row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .s { font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .when { font-size: 11px; opacity: .5; white-space: nowrap; }
-  .row .chip { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--card); opacity: .8; }
+  .row .chip { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--card); opacity: .8; white-space: nowrap; }
+  .row .chip:hover { opacity: 1; background: var(--hover); }
   /* pin and delete stay hidden until the row is hovered; a pinned note keeps its pin showing */
   .row .pinb, .row .delb { opacity: 0; }
   .row:hover .pinb, .row:hover .delb { opacity: .6; }
@@ -110,6 +111,11 @@
   #empty { text-align: center; opacity: .4; margin-top: 30px; }
 
   /* settings */
+  #locPath { font: 12px/1.4 Consolas, 'Cascadia Mono', monospace; opacity: .7; overflow-wrap: anywhere; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
+  .btn:hover { opacity: 1; background: var(--hover); }
+  #locMsg { display: flex; flex-direction: column; gap: 6px; font-size: 12px; padding-top: 4px; }
   .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
   .field.col { flex-direction: column; align-items: stretch; }
   .field input[type=color] { width: 44px; height: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 2px; cursor: pointer; }
@@ -149,6 +155,12 @@
     <h2><button class="ib" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button> Settings</h2>
     <div class="field"><span>Theme</span><div id="themeHost"></div></div>
     <div class="field"><span>Accent</span><input id="accentIn" type="color"></div>
+    <div class="field col" id="locField">
+      <span>Notes location</span>
+      <code id="locPath"></code>
+      <div class="btns"><button class="btn" id="locChange" type="button">Change&hellip;</button><button class="btn" id="locReset" type="button" hidden>Use default</button></div>
+      <div id="locMsg" hidden></div>
+    </div>
     <div class="field col"><span style="display:flex;justify-content:space-between">Opacity <span id="pct"></span></span><input id="op" type="range" min="10" max="100" step="1"></div>
   </div>
 </div>
@@ -204,7 +216,8 @@
   }
 
   let store, notes = [], current = null, view = 'note', backView = 'note';
-  let settings = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null };
+  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null };
+  let settings = { ...DEFAULTS };
 
   const persist = () => store.set('notes', notes);
   const saveSettings = () => store.set('settings', settings);
@@ -334,6 +347,7 @@
 
   // ---- views: note editor, library, settings ----
   function setView(v) {
+    if (v === 'note' && !(current && current.open)) { const n = openNotes()[0]; if (n) return select(n); v = 'library'; }
     if (v === 'settings' && view !== 'settings') backView = view;
     view = v;
     noteView.hidden = v !== 'note'; library.hidden = v !== 'library'; settingsPage.hidden = v !== 'settings';
@@ -463,7 +477,14 @@
     const pin = mk('button', { className: 'ib pinb', innerHTML: ICON_PIN, title: n.pinned ? 'Unpin' : 'Pin to top' });
     const del = mk('button', { className: 'ib delb', innerHTML: ICON_TRASH, title: 'Delete note' });
     row.append(meta);
-    if (n.open) row.append(mk('span', { className: 'chip', textContent: 'open' }));
+    if (n.open) {
+      // The "open" tag doubles as a close button; the note stays in the library.
+      const chip = mk('button', { className: 'chip', type: 'button', textContent: 'open', title: 'Close note (it stays in the library)' });
+      chip.onmouseenter = () => { chip.textContent = 'close \u2715'; };
+      chip.onmouseleave = () => { chip.textContent = 'open'; };
+      chip.onclick = e => { e.stopPropagation(); n.open = false; persist(); renderLibrary(); };
+      row.append(chip);
+    }
     row.append(mk('span', { className: 'when', textContent: new Date(n.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }), pin, del);
 
     row.onclick = () => select(n);
@@ -584,21 +605,76 @@
   // autoSave debounces disk writes; flush when the widget loses focus so a kill never loses much.
   window.addEventListener('blur', () => store && store.save());
 
+  // ---- where the notes live ----
+  // location.json always sits in the app's own data folder and only remembers the folder you picked.
+  // The notes and settings are then saved together in notes.json inside that folder.
+  const { join, appDataDir } = window.__TAURI__.path;
+  let ptr, customDir = null;
+  const fileIn = dir => (dir ? join(dir, 'notes.json') : 'notes.json'); // a bare name means the default folder
+
+  async function showLocation() {
+    locPath.textContent = customDir ? await join(customDir, 'notes.json') : await join(await appDataDir(), 'notes.json');
+    locReset.hidden = !customDir;
+  }
+
+  // Read notes and settings from the current store and show them.
+  async function loadAll() {
+    const raw = (await store.get('notes')) || [];
+    // Upgrade older saves: { text, done } and { title, body, items } become one rich-text body.
+    notes = raw.map(n => {
+      let html = n.html ?? escapeHtml(n.body || '').replace(/\n/g, '<br>');
+      if (n.html === undefined) for (const it of n.items || []) html += `<div data-cb="${it.done ? 1 : 0}">${escapeHtml(it.text)}</div>`;
+      return { id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', html, pinned: !!n.pinned, open: n.open ?? true, updated: n.updated ?? Date.now() };
+    });
+    current = null;
+    settings = { ...DEFAULTS, ...(await store.get('settings')) };
+    themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
+    applyTheme();
+    const start = notes.find(n => n.id === settings.activeId && n.open) || openNotes()[0];
+    if (!notes.length) newNote(); else if (start) select(start); else setView('library');
+  }
+
+  // Make `target` the live store. "keep" saves the notes held now into it; "theirs" loads what is already there.
+  async function adopt(target, dir, mode) {
+    if (mode === 'keep') { await target.set('notes', notes); await target.set('settings', settings); }
+    await target.save();
+    const old = store;
+    store = target; customDir = dir;
+    if (dir) await ptr.set('dir', dir); else await ptr.delete('dir');
+    await ptr.save();
+    if (old !== target) await old.close().catch(() => {});
+    if (mode === 'theirs') await loadAll();
+    locMsg.hidden = true;
+    await showLocation();
+  }
+
+  async function switchTo(dir) {
+    if ((dir || null) === customDir) return;
+    const target = await Store.load(await fileIn(dir), { autoSave: 300 });
+    const existing = (await target.get('notes')) || [];
+    if (!existing.length) return adopt(target, dir, 'keep');
+    // That folder already holds notes: never overwrite them silently.
+    locMsg.replaceChildren(
+      mk('span', { textContent: `That folder already has ${existing.length} note${existing.length === 1 ? '' : 's'}. What should Sigilpad do?` }),
+      mk('div', { className: 'btns' },
+        Object.assign(mk('button', { className: 'btn', type: 'button', textContent: 'Use those notes' }), { onclick: () => adopt(target, dir, 'theirs') }),
+        Object.assign(mk('button', { className: 'btn', type: 'button', textContent: 'Replace with mine' }), { onclick: () => adopt(target, dir, 'keep') }),
+        Object.assign(mk('button', { className: 'btn', type: 'button', textContent: 'Cancel' }), { onclick: () => { locMsg.hidden = true; } })));
+    locMsg.hidden = false;
+  }
+  locChange.onclick = async () => {
+    const dir = await window.__TAURI__.dialog.open({ directory: true, multiple: false, title: 'Choose where Sigilpad saves your notes' });
+    if (dir) switchTo(dir);
+  };
+  locReset.onclick = () => switchTo(null);
+
   (async () => {
     try {
-      store = await Store.load('notes.json', { autoSave: 300 });
-      const raw = (await store.get('notes')) || [];
-      // Upgrade older saves: { text, done } and { title, body, items } become one rich-text body.
-      notes = raw.map(n => {
-        let html = n.html ?? escapeHtml(n.body || '').replace(/\n/g, '<br>');
-        if (n.html === undefined) for (const it of n.items || []) html += `<div data-cb="${it.done ? 1 : 0}">${escapeHtml(it.text)}</div>`;
-        return { id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', html, pinned: !!n.pinned, open: n.open ?? true, updated: n.updated ?? Date.now() };
-      });
-      settings = { ...settings, ...(await store.get('settings')) };
-      themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
-      applyTheme();
-      const start = notes.find(n => n.id === settings.activeId && n.open) || openNotes()[0];
-      if (!notes.length) newNote(); else if (start) select(start); else setView('library');
+      ptr = await Store.load('location.json');
+      customDir = (await ptr.get('dir')) || null;
+      store = await Store.load(await fileIn(customDir), { autoSave: 300 });
+      await loadAll();
+      await showLocation();
     } catch (err) {
       // Never show an empty note on a failed load: a later save would overwrite the real notes.
       document.getElementById('app').append(Object.assign(document.createElement('div'), { textContent: 'Could not load notes: ' + err, style: 'padding:10px' }));
