@@ -11,6 +11,7 @@
     "core:window:allow-set-always-on-top",
     "core:window:allow-set-always-on-bottom",
     "core:window:allow-set-effects",
-    "window-state:default"
+    "window-state:default",
+    "store:default"
   ]
 }

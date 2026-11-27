@@ -17,6 +17,7 @@
         "decorations": false,
         "transparent": true,
         "skipTaskbar": true,
+        "dragDropEnabled": false,
         "alwaysOnBottom": true,
         "visible": false,
         "shadow": false

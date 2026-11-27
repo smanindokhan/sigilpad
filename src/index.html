@@ -1,35 +1,125 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Spike</title>
+<title>Notes</title>
 <style>
-  :root { --opacity: .5; }
-  html, body { margin: 0; height: 100%; background: transparent; font: 14px system-ui; color: #eee; }
+  :root { --opacity: .5; --bg: 20,20,20; --fg: #eee; --accent: #6aa9ff; --radius: 12px; }
+  html, body { margin: 0; height: 100%; background: transparent; font: 14px system-ui; color: var(--fg); }
   /* Fully transparent pixels are click-through on Windows, so the window needs a visible fill to be draggable. */
-  #app { height: 100%; box-sizing: border-box; border-radius: 14px; background: rgba(20,20,20,var(--opacity)); }
-  #bar { height: 28px; cursor: move; }
-  .card { margin: 8px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.08); }
-  input[type=range] { width: 100%; }
+  #app { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 14px; background: rgba(var(--bg), var(--opacity)); }
+  #bar { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; height: 30px; flex: none; cursor: move; }
+  #bar b { opacity: .7; font-weight: 600; }
+  button { background: none; border: 0; color: inherit; cursor: pointer; opacity: .6; font-size: 15px; }
+  button:hover { opacity: 1; }
+  #settings { display: none; margin: 0 10px 6px; padding: 8px 10px; border-radius: var(--radius); background: rgba(255,255,255,.08); }
+  #settings.open { display: block; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  #add { margin: 0 10px 8px; padding: 9px 12px; border: 0; outline: 0; border-radius: var(--radius); background: rgba(255,255,255,.1); color: inherit; font: inherit; }
+  #add:focus { box-shadow: 0 0 0 1.5px var(--accent); }
+  #list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
+  .note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: rgba(255,255,255,.08); }
+  .note.over-top { box-shadow: 0 -2px 0 var(--accent); }
+  .note.over-bottom { box-shadow: 0 2px 0 var(--accent); }
+  .grip { cursor: grab; opacity: .3; user-select: none; line-height: 1.4; }
+  .note:hover .grip { opacity: .7; }
+  .text { flex: 1; outline: 0; word-break: break-word; line-height: 1.4; min-height: 1.4em; }
+  .note.done .text { text-decoration: line-through; opacity: .5; }
+  .del { opacity: 0; } .note:hover .del { opacity: .6; } .note .del:hover { opacity: 1; }
+  #empty { text-align: center; opacity: .4; margin-top: 30px; }
 </style>
 <div id="app">
-  <div id="bar" data-tauri-drag-region></div>
-  <div class="card">Drag the strip above to move the widget.</div>
-  <div class="card">
-    Opacity <span id="pct"></span>
-    <input id="op" type="range" min="10" max="100" step="1">
-  </div>
-  <div class="card"><button id="btnTop">Toggle on top</button> <span id="log"></span></div>
+  <div id="bar" data-tauri-drag-region><b data-tauri-drag-region>Notes</b><button id="gear" title="Settings">&#9881;</button></div>
+  <div id="settings">Opacity <span id="pct"></span><input id="op" type="range" min="10" max="100" step="1"></div>
+  <input id="add" placeholder="Add a note…" autocomplete="off">
+  <div id="list"></div>
 </div>
 <script>
-  const w = window.__TAURI__.window.getCurrentWindow();
-  const set = v => {
-    document.documentElement.style.setProperty('--opacity', v / 100);
-    pct.textContent = v + '%';
-    try { localStorage.setItem('opacity', v); } catch {}
+  const { Store } = window.__TAURI__.store;
+  const root = document.documentElement.style;
+  let store, notes = [], settings = { opacity: 50 };
+
+  const persist = () => store.set('notes', notes);
+  const applyOpacity = v => { root.setProperty('--opacity', v / 100); pct.textContent = v + '%'; };
+
+  function render() {
+    list.replaceChildren();
+    if (!notes.length) { const e = document.createElement('div'); e.id = 'empty'; e.textContent = 'No notes yet'; list.append(e); return; }
+    notes.forEach((n, i) => list.append(card(n, i)));
+  }
+
+  function card(n, i) {
+    const el = document.createElement('div');
+    el.className = 'note' + (n.done ? ' done' : '');
+    el.dataset.i = i;
+
+    const grip = document.createElement('span');
+    grip.className = 'grip'; grip.textContent = '⠿'; grip.draggable = true;
+    grip.ondragstart = e => { e.dataTransfer.setData('text/plain', String(i)); e.dataTransfer.setDragImage(el, 0, 0); };
+
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.checked = n.done;
+    box.onchange = () => { n.done = box.checked; el.classList.toggle('done', n.done); persist(); };
+
+    const text = document.createElement('span');
+    text.className = 'text'; text.textContent = n.text; text.contentEditable = 'plaintext-only';
+    text.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); text.blur(); } };
+    text.onblur = () => {
+      const t = text.textContent.trim();
+      if (!t) { notes.splice(notes.indexOf(n), 1); persist(); render(); return; }
+      if (t !== n.text) { n.text = t; persist(); }
+      text.textContent = t;
+    };
+
+    const del = document.createElement('button');
+    del.className = 'del'; del.textContent = '✕'; del.title = 'Delete';
+    del.onclick = () => { notes.splice(notes.indexOf(n), 1); persist(); render(); };
+
+    el.ondragover = e => {
+      e.preventDefault();
+      const after = e.clientY > el.getBoundingClientRect().top + el.offsetHeight / 2;
+      el.classList.toggle('over-top', !after); el.classList.toggle('over-bottom', after);
+    };
+    el.ondragleave = () => el.classList.remove('over-top', 'over-bottom');
+    el.ondrop = e => {
+      e.preventDefault();
+      const after = el.classList.contains('over-bottom');
+      const from = +e.dataTransfer.getData('text/plain');
+      el.classList.remove('over-top', 'over-bottom');
+      const moved = notes[from];
+      if (!moved || moved === n) { render(); return; }
+      notes.splice(from, 1);
+      notes.splice(notes.indexOf(n) + (after ? 1 : 0), 0, moved);
+      persist(); render();
+    };
+
+    el.append(grip, box, text, del);
+    return el;
+  }
+
+  add.onkeydown = e => {
+    const t = add.value.trim();
+    if (e.key !== 'Enter' || !t) return;
+    notes.unshift({ id: crypto.randomUUID(), text: t, done: false });
+    add.value = ''; persist(); render();
   };
-  let saved = 50; try { saved = +localStorage.getItem('opacity') || 50; } catch {}
-  op.value = saved; set(saved);
-  op.oninput = () => set(+op.value);
-  let onTop = false;
-  btnTop.onclick = () => { onTop = !onTop; w.setAlwaysOnBottom(!onTop); w.setAlwaysOnTop(onTop); };
-  w.onFocusChanged(({ payload }) => { log.textContent = 'focused: ' + payload; });
+
+  gear.onclick = () => settings_.classList.toggle('open');
+  op.oninput = () => { settings.opacity = +op.value; applyOpacity(settings.opacity); store.set('settings', settings); };
+  const settings_ = document.getElementById('settings');
+
+  // autoSave debounces disk writes; flush when the widget loses focus so a kill never loses much.
+  window.addEventListener('blur', () => store && store.save());
+
+  (async () => {
+    try {
+      store = await Store.load('notes.json', { autoSave: 300 });
+      notes = (await store.get('notes')) || [];
+      settings = { ...settings, ...(await store.get('settings')) };
+      op.value = settings.opacity; applyOpacity(settings.opacity);
+      render();
+    } catch (err) {
+      // Never show an empty list on a failed load: a later save would overwrite the real notes.
+      list.textContent = 'Could not load notes: ' + err;
+      add.disabled = true;
+    }
+  })();
 </script>
