@@ -9,6 +9,10 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg)
 ![Version](https://img.shields.io/badge/version-0.1.0-green.svg)
 
+<p align="center">
+  <img src="docs/screenshots/editor.png" width="340" alt="Sigilpad: a note with a heading, checkbox lines and a coloured code block, open on a tab">
+</p>
+
 ## Features
 
 - **Notes as tabs.** Open notes sit on a tab bar. Drag tabs to reorder, scroll them with the mouse wheel, and use the ▾ menu when there are too many to fit.
@@ -20,6 +24,16 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 - **Tray icon.** Show/Hide, Settings, Launch at login and Quit.
 - **Single instance.** Starting it a second time just shows the running one.
 - **Your own save location.** Choose the folder that holds your notes in Settings.
+
+## Screenshots
+
+| Library | Settings |
+| :---: | :---: |
+| <img src="docs/screenshots/library.png" width="340" alt="The library: every note, with pin and open tags"> | <img src="docs/screenshots/settings.png" width="340" alt="Settings: theme, accent colour, notes location and opacity"> |
+
+Themes: Glass, Dark, Light and Paper yellow (there is also AMOLED).
+
+<img src="docs/screenshots/themes.png" alt="The same note in the Glass, Dark, Light and Paper yellow themes">
 
 ## Requirements
 
@@ -34,7 +48,7 @@ To build it:
 
 ## Install
 
-**[Download the installer from the latest release](https://github.com/smanindokhan/sigilpad/releases/latest)** ([direct link to v0.1.0: `Sigilpad_0.1.0_x64-setup.exe`](https://github.com/smanindokhan/sigilpad/releases/download/v0.1.0/Sigilpad_0.1.0_x64-setup.exe)), then run it. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
+**[Download Sigilpad for Windows](https://github.com/smanindokhan/sigilpad/releases/latest)**, then run the installer. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
 
 To build it yourself instead, see Development below.
 
