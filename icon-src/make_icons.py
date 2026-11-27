@@ -169,6 +169,7 @@ def main():
     at(128).save(out('128x128.png'))
     at(256).save(out('128x128@2x.png'))
     at(512).save(out('icon.png'))
+    at(64).save(os.path.join(HERE, 'sigilpad-64.png'))   # the README header image
     for s in (30, 44, 71, 89, 107, 142, 150, 284, 310):
         at(s).save(out(f'Square{s}x{s}Logo.png'))
     at(50).save(out('StoreLogo.png'))
