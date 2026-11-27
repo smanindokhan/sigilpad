@@ -34,7 +34,9 @@ To build it:
 
 ## Install
 
-Build the installer (see below), then run `Sigilpad_0.1.0_x64-setup.exe`. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
+**[Download the installer from the latest release](https://github.com/smanindokhan/sigilpad/releases/latest)** ([direct link to v0.1.0: `Sigilpad_0.1.0_x64-setup.exe`](https://github.com/smanindokhan/sigilpad/releases/download/v0.1.0/Sigilpad_0.1.0_x64-setup.exe)), then run it. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
+
+To build it yourself instead, see Development below.
 
 ## Development
 
