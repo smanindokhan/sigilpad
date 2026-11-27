@@ -21,15 +21,31 @@
   #add { margin: 0 10px 8px; padding: 9px 12px; border: 0; outline: 0; border-radius: var(--radius); background: var(--card); color: inherit; font: inherit; }
   #add:focus { box-shadow: 0 0 0 1.5px var(--accent); }
   #list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
-  .note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: var(--card); }
+  .note { margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: var(--card); }
   .note.dragging { opacity: .5; }
   .note.over-top { box-shadow: 0 -2px 0 var(--accent); }
   .note.over-bottom { box-shadow: 0 2px 0 var(--accent); }
+  .head { display: flex; align-items: flex-start; gap: 8px; }
   .grip { touch-action: none; cursor: grab; opacity: .3; user-select: none; line-height: 1.4; }
   .note:hover .grip { opacity: .7; }
-  .text { flex: 1; outline: 0; word-break: break-word; line-height: 1.4; min-height: 1.4em; }
-  .note.done .text { text-decoration: line-through; opacity: .5; }
-  .del { opacity: 0; } .note:hover .del { opacity: .6; } .note .del:hover { opacity: 1; }
+  .main { flex: 1; min-width: 0; cursor: pointer; }
+  .title { font-weight: 600; line-height: 1.4; word-break: break-word; }
+  .title.empty { opacity: .45; font-weight: 400; }
+  .sub { font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note.done .title { text-decoration: line-through; opacity: .5; }
+  .chip { font-size: 11px; line-height: 1.6; padding: 0 7px; border-radius: 999px; background: var(--card); opacity: .8; white-space: nowrap; }
+  .pin, .del, .fold { opacity: 0; }
+  .note:hover .pin, .note:hover .del { opacity: .6; } .note.open .fold { opacity: .6; }
+  .pin.on { opacity: 1 !important; color: var(--accent); }
+  .pin:hover, .del:hover, .fold:hover { opacity: 1 !important; }
+  .editor { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 22px; }
+  .editor input[type=text], .editor textarea { border: 0; outline: 0; border-radius: 8px; padding: 6px 8px; background: var(--card); color: inherit; font: inherit; }
+  .editor input[type=text]:focus, .editor textarea:focus, .main input[type=text]:focus { box-shadow: 0 0 0 1.5px var(--accent); }
+  .main input[type=text] { width: 100%; box-sizing: border-box; border: 0; outline: 0; border-radius: 8px; padding: 4px 8px; background: var(--card); color: inherit; font: inherit; font-weight: 600; }
+  .editor textarea { resize: none; min-height: 56px; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 6px; }
+  .item input[type=text] { flex: 1; min-width: 0; }
+  .item.done input[type=text] { text-decoration: line-through; opacity: .5; }
   #empty { text-align: center; opacity: .4; margin-top: 30px; }
 </style>
 <div id="app">
@@ -67,10 +83,16 @@
     applyOpacity(settings.opacity);
   }
 
+  let openId = null; // one note is expanded at a time
+  // Pinned notes always sit above the rest; the sort is stable so manual order is kept inside each group.
+  const normalize = () => { notes = [...notes.filter(n => n.pinned), ...notes.filter(n => !n.pinned)]; };
+
   function render() {
+    const top = list.scrollTop;
     list.replaceChildren();
     if (!notes.length) { const e = document.createElement('div'); e.id = 'empty'; e.textContent = 'No notes yet'; list.append(e); return; }
     notes.forEach((n, i) => list.append(card(n, i)));
+    list.scrollTop = top;
   }
 
   // Pointer-based reorder: native HTML5 drag never started with a real mouse in this WebView2 window.
@@ -96,49 +118,94 @@
       const moved = notes[from], dest = notes[+target.dataset.i];
       notes.splice(from, 1);
       notes.splice(notes.indexOf(dest) + (after ? 1 : 0), 0, moved);
-      persist(); render();
+      normalize(); persist(); render();
     };
     grip.onpointerup = () => end(true);
     grip.onpointercancel = () => end(false);
   }
 
+  function h(tag, props = {}, ...kids) {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids);
+    return e;
+  }
+
   function card(n, i) {
-    const el = document.createElement('div');
-    el.className = 'note' + (n.done ? ' done' : '');
+    const open = openId === n.id;
+    const grip = h('span', { className: 'grip', textContent: '\u283f' });
+    const box = h('input', { type: 'checkbox', checked: n.done });
+    const el = h('div', { className: 'note' + (n.done ? ' done' : '') + (open ? ' open' : '') });
     el.dataset.i = i;
-
-    const grip = document.createElement('span');
-    grip.className = 'grip'; grip.textContent = '⠿';
     grip.onpointerdown = e => startDrag(e, grip, el, i);
-
-    const box = document.createElement('input');
-    box.type = 'checkbox'; box.checked = n.done;
     box.onchange = () => { n.done = box.checked; el.classList.toggle('done', n.done); persist(); };
 
-    const text = document.createElement('span');
-    text.className = 'text'; text.textContent = n.text; text.contentEditable = 'plaintext-only';
-    text.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); text.blur(); } };
-    text.onblur = () => {
-      const t = text.textContent.trim();
-      if (!t) { notes.splice(notes.indexOf(n), 1); persist(); render(); return; }
-      if (t !== n.text) { n.text = t; persist(); }
-      text.textContent = t;
+    const main = h('div', { className: 'main' });
+    if (open) {
+      const t = h('input', { type: 'text', value: n.title, placeholder: 'Title' });
+      t.oninput = () => { n.title = t.value; persist(); };
+      main.append(t);
+      main.style.cursor = 'default';
+    } else {
+      main.append(h('div', { className: 'title' + (n.title ? '' : ' empty'), textContent: n.title || 'Untitled' }));
+      const first = n.body.split('\n').find(l => l.trim());
+      if (first) main.append(h('div', { className: 'sub', textContent: first }));
+      main.onclick = () => { openId = n.id; render(); };
+    }
+
+    const head = h('div', { className: 'head' }, grip, box, main);
+    if (n.items.length) head.append(h('span', { className: 'chip', textContent: n.items.filter(x => x.done).length + '/' + n.items.length }));
+    const pin = h('button', { className: 'pin' + (n.pinned ? ' on' : ''), textContent: '\u2605', title: n.pinned ? 'Unpin' : 'Pin to top' });
+    pin.onclick = () => { n.pinned = !n.pinned; normalize(); persist(); render(); };
+    head.append(pin);
+    if (open) {
+      const fold = h('button', { className: 'fold', textContent: '\u25b4', title: 'Collapse' });
+      fold.onclick = () => { openId = null; render(); };
+      head.append(fold);
+    } else {
+      const del = h('button', { className: 'del', textContent: '\u2715', title: 'Delete' });
+      del.onclick = () => { notes.splice(notes.indexOf(n), 1); persist(); render(); };
+      head.append(del);
+    }
+    el.append(head);
+    if (open) el.append(editor(n));
+    return el;
+  }
+
+  function editor(n) {
+    const body = h('textarea', { value: n.body, placeholder: 'Write something\u2026' });
+    const fit = () => { body.style.height = 'auto'; body.style.height = body.scrollHeight + 'px'; };
+    body.oninput = () => { n.body = body.value; fit(); persist(); };
+    requestAnimationFrame(fit);
+
+    const addItem = h('input', { type: 'text', className: 'add-item', placeholder: 'Add a checklist item\u2026' });
+    addItem.onkeydown = e => {
+      const t = addItem.value.trim();
+      if (e.key !== 'Enter' || !t) return;
+      n.items.push({ id: crypto.randomUUID(), text: t, done: false });
+      persist(); render(); list.querySelector('.add-item')?.focus();
     };
 
-    const del = document.createElement('button');
-    del.className = 'del'; del.textContent = '✕'; del.title = 'Delete';
-    del.onclick = () => { notes.splice(notes.indexOf(n), 1); persist(); render(); };
-
-    el.append(grip, box, text, del);
-    return el;
+    const rows = n.items.map(it => {
+      const cb = h('input', { type: 'checkbox', checked: it.done });
+      const tx = h('input', { type: 'text', value: it.text });
+      const rm = h('button', { textContent: '\u2715', title: 'Remove item' });
+      const row = h('div', { className: 'item' + (it.done ? ' done' : '') }, cb, tx, rm);
+      cb.onchange = () => { it.done = cb.checked; persist(); render(); };
+      tx.oninput = () => { it.text = tx.value; persist(); };
+      tx.onkeydown = e => { if (e.key === 'Enter') addItem.focus(); };
+      rm.onclick = () => { n.items.splice(n.items.indexOf(it), 1); persist(); render(); };
+      return row;
+    });
+    return h('div', { className: 'editor' }, body, ...rows, addItem);
   }
 
   add.onkeydown = e => {
     const t = add.value.trim();
     if (e.key !== 'Enter' || !t) return;
-    notes.unshift({ id: crypto.randomUUID(), text: t, done: false });
-    add.value = ''; persist(); render();
+    notes.unshift({ id: crypto.randomUUID(), title: t, body: '', items: [], pinned: false, done: false });
+    normalize(); add.value = ''; persist(); render();
   };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { openId = null; render(); } });
 
   gear.onclick = () => settings_.classList.toggle('open');
   for (const [k, t] of Object.entries(THEMES)) themeSel.add(new Option(t.label, k));
@@ -158,6 +225,9 @@
     try {
       store = await Store.load('notes.json', { autoSave: 300 });
       notes = (await store.get('notes')) || [];
+      // Older saves had { text, done }; upgrade them to the richer shape.
+      notes = notes.map(n => ({ id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', body: n.body || '', items: n.items || [], pinned: !!n.pinned, done: !!n.done }));
+      normalize();
       settings = { ...settings, ...(await store.get('settings')) };
       themeSel.value = THEMES[settings.theme] ? settings.theme : 'glass'; accentIn.value = settings.accent; op.value = settings.opacity;
       applyTheme();
