@@ -2,62 +2,142 @@
 <meta charset="utf-8">
 <title>Sigilpad</title>
 <style>
-  :root { --opacity: .5; --bg: 20,20,20; --fg: #eee; --accent: #6aa9ff; --radius: 12px; --card: rgba(255,255,255,.08); }
+  :root { --opacity: .5; --bg: 20,20,20; --fg: #eee; --accent: #6aa9ff; --radius: 10px; --card: rgba(255,255,255,.08); --line: rgba(128,128,128,.28); --hover: rgba(128,128,128,.18); }
   html, body { margin: 0; height: 100%; background: transparent; font: 14px system-ui; color: var(--fg); }
   /* Fully transparent pixels are click-through on Windows, so the window needs a visible fill to be draggable. */
   #app { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 14px; background: rgba(var(--bg), var(--opacity)); }
-  #bar { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; height: 30px; flex: none; cursor: move; }
-  #bar b { opacity: .7; font-weight: 600; }
+  #bar { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 10px; height: 32px; flex: none; cursor: move; }
+  #bar b { opacity: .7; font-weight: 600; margin-left: 4px; }
+  #bar span, #bar div { display: flex; align-items: center; gap: 2px; }
   button { background: none; border: 0; color: inherit; cursor: pointer; opacity: .6; font-size: 15px; }
   button:hover { opacity: 1; }
-  #settings { display: none; margin: 0 10px 6px; padding: 8px 10px; border-radius: var(--radius); background: var(--card); }
-  #settings label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
-  #settings select, #settings input[type=color] { border: 0; border-radius: 8px; background: var(--card); color: inherit; font: inherit; padding: 3px 6px; }
-  #settings input[type=color] { width: 44px; height: 26px; padding: 0; cursor: pointer; }
-  #settings.open { display: block; }
+  button.on { opacity: 1; color: var(--accent); }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+  .ib { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding: 0; }
+  .ib:hover { background: var(--hover); }
   input[type=range] { width: 100%; }
   input[type=range], input[type=checkbox] { accent-color: var(--accent); }
   ::placeholder { color: inherit; opacity: .5; }
-  #add { margin: 0 10px 8px; padding: 9px 12px; border: 0; outline: 0; border-radius: var(--radius); background: var(--card); color: inherit; font: inherit; }
-  #add:focus { box-shadow: 0 0 0 1.5px var(--accent); }
-  #list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
-  .note { margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: var(--card); }
-  .note.dragging { opacity: .5; }
-  .note.over-top { box-shadow: 0 -2px 0 var(--accent); }
-  .note.over-bottom { box-shadow: 0 2px 0 var(--accent); }
-  .head { display: flex; align-items: flex-start; gap: 8px; }
-  .grip { touch-action: none; cursor: grab; opacity: .3; user-select: none; line-height: 1.4; }
-  .note:hover .grip { opacity: .7; }
-  .main { flex: 1; min-width: 0; cursor: pointer; }
-  .title { font-weight: 600; line-height: 1.4; word-break: break-word; }
-  .title.empty { opacity: .45; font-weight: 400; }
-  .sub { font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .note.done .title { text-decoration: line-through; opacity: .5; }
-  .chip { font-size: 11px; line-height: 1.6; padding: 0 7px; border-radius: 999px; background: var(--card); opacity: .8; white-space: nowrap; }
-  .pin, .del, .fold { opacity: 0; }
-  .note:hover .pin, .note:hover .del { opacity: .6; } .note.open .fold { opacity: .6; }
-  .pin.on { opacity: 1 !important; color: var(--accent); }
-  .pin:hover, .del:hover, .fold:hover { opacity: 1 !important; }
-  .editor { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0 22px; }
-  .editor input[type=text], .editor textarea { border: 0; outline: 0; border-radius: 8px; padding: 6px 8px; background: var(--card); color: inherit; font: inherit; }
-  .editor input[type=text]:focus, .editor textarea:focus, .main input[type=text]:focus { box-shadow: 0 0 0 1.5px var(--accent); }
-  .main input[type=text] { width: 100%; box-sizing: border-box; border: 0; outline: 0; border-radius: 8px; padding: 4px 8px; background: var(--card); color: inherit; font: inherit; font-weight: 600; }
-  .editor textarea { resize: none; min-height: 56px; overflow: hidden; }
-  .item { display: flex; align-items: center; gap: 6px; }
-  .item input[type=text] { flex: 1; min-width: 0; }
-  .item.done input[type=text] { text-decoration: line-through; opacity: .5; }
+  [hidden] { display: none !important; }
+
+  .page { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 10px 10px; gap: 6px; }
+  .page h2 { margin: 2px 0 4px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .page h2 small { opacity: .5; font-weight: 400; font-size: 12px; }
+
+  /* quick view: a small [+] then the open notes as flat tabs on a hairline; the cross shows on hover */
+  #tabrow { display: flex; align-items: flex-end; gap: 6px; margin: 0 10px 8px; border-bottom: 1px solid var(--line); flex: none; }
+  .ib.add { width: 24px; height: 24px; border-radius: 6px; opacity: .7; align-self: center; margin-bottom: 1px; }
+  .ib.add:hover { opacity: 1; }
+  .ib.add svg { width: 15px; height: 15px; }
+  #tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; }
+  .tab { flex: none; display: flex; align-items: center; max-width: 150px; height: 30px; box-sizing: border-box; padding: 0 4px 0 10px; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; font-size: 13px; cursor: pointer; opacity: .6; touch-action: none; user-select: none; }
+  .tab:hover { opacity: 1; background: var(--hover); }
+  .tab.active { opacity: 1; font-weight: 600; border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tab .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab .x { flex: none; width: 18px; height: 18px; margin-left: 4px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; padding: 0; opacity: 0; }
+  .tab:hover .x { opacity: .7; } .tab .x:hover { opacity: 1; background: var(--hover); }
+  .tab .x svg { width: 12px; height: 12px; }
+  .tab.dragging { opacity: .4; }
+  .tab.over-l { box-shadow: -2px 0 0 var(--accent); }
+  .tab.over-r { box-shadow: 2px 0 0 var(--accent); }
+
+  /* dropdown: replaces the native select so every menu looks the same */
+  .dd { position: relative; display: inline-block; }
+  .dd-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; box-sizing: border-box; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
+  .dd-btn:hover { opacity: 1; background: var(--hover); }
+  .dd-btn svg { width: 14px; height: 14px; opacity: .7; }
+  .dd-list { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(var(--card), var(--card)), rgb(var(--bg)); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .dd.right .dd-list { left: auto; right: 0; }
+  .dd-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; font-size: 13px; text-align: left; white-space: nowrap; opacity: .85; }
+  .dd-item:hover { background: var(--hover); opacity: 1; }
+  .dd-item.sel { color: var(--accent); opacity: 1; }
+  .dd-item .sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+
+  /* editor */
+  #top { display: flex; align-items: center; gap: 4px; }
+  #titleIn { flex: 1; min-width: 0; height: 32px; box-sizing: border-box; border: 1px solid var(--line); outline: 0; border-radius: var(--radius); padding: 0 10px; background: var(--card); color: inherit; font: inherit; font-weight: 600; }
+  #fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  #fmt > button, #fmt > label { min-width: 28px; height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; opacity: .75; cursor: pointer; position: relative; padding: 0 4px; }
+  #fmt > button:hover, #fmt > label:hover { background: var(--hover); opacity: 1; }
+  #fmt input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+  #fmt .sep { width: 1px; height: 16px; background: currentColor; opacity: .2; margin: 0 3px; }
+  #body { flex: 1; min-height: 0; overflow-y: auto; outline: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; background: var(--card); overflow-wrap: anywhere; line-height: 1.45; }
+  #body:focus, #titleIn:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  #body:empty::before { content: attr(data-ph); opacity: .5; }
+  #body ul { margin: 4px 0; padding-left: 20px; }
+  #body h1 { font-size: 20px; margin: 6px 0; } #body h2 { font-size: 16px; margin: 6px 0; }
+  #body pre { margin: 4px 0; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.28); font: 12px/1.45 Consolas, 'Cascadia Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #body font[size="1"] { font-size: 10px; } #body font[size="2"] { font-size: 12px; } #body font[size="3"] { font-size: 14px; }
+  #body font[size="4"] { font-size: 16px; } #body font[size="5"] { font-size: 20px; } #body font[size="6"] { font-size: 26px; } #body font[size="7"] { font-size: 34px; }
+  #body pre .tk-k { color: #c792ea; } #body pre .tk-s { color: #a5d6a7; } #body pre .tk-n { color: #f9a97b; }
+  #body pre .tk-f { color: #82aaff; } #body pre .tk-c { color: #7f8a99; font-style: italic; }
+  :root[data-mode=light] #body pre .tk-k { color: #8e24aa; } :root[data-mode=light] #body pre .tk-s { color: #2e7d32; }
+  :root[data-mode=light] #body pre .tk-n { color: #d84315; } :root[data-mode=light] #body pre .tk-f { color: #1565c0; }
+  :root[data-mode=light] #body pre .tk-c { color: #607d8b; }
+  #body div[data-cb] { position: relative; padding-left: 24px; }
+  #body div[data-cb]::before { content: '\2610'; position: absolute; left: 2px; cursor: pointer; opacity: .8; }
+  #body div[data-cb="1"]::before { content: '\2611'; color: var(--accent); opacity: 1; }
+  #body div[data-cb="1"] { text-decoration: line-through; opacity: .55; }
+
+  /* library */
+  #rows { overflow-y: auto; flex: 1; min-height: 0; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); cursor: pointer; }
+  .row:hover { background: var(--hover); }
+  .row .meta { flex: 1; min-width: 0; }
+  .row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .s { font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .when { font-size: 11px; opacity: .5; white-space: nowrap; }
+  .row .chip { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--card); opacity: .8; }
+  /* pin and delete stay hidden until the row is hovered; a pinned note keeps its pin showing */
+  .row .pinb, .row .delb { opacity: 0; }
+  .row:hover .pinb, .row:hover .delb { opacity: .6; }
+  .row .pinb:hover, .row .delb:hover { opacity: 1; background: var(--hover); }
+  .row.pinned .pinb { opacity: 1; color: var(--accent); }
+  .row .delb.armed { opacity: 1; width: auto; padding: 0 10px; font-size: 12px; color: #ff6b6b; }
   #empty { text-align: center; opacity: .4; margin-top: 30px; }
+
+  /* settings */
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .field.col { flex-direction: column; align-items: stretch; }
+  .field input[type=color] { width: 44px; height: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 2px; cursor: pointer; }
 </style>
 <div id="app">
-  <div id="bar" data-tauri-drag-region><b data-tauri-drag-region>Sigilpad</b><button id="gear" title="Settings">&#9881;</button></div>
-  <div id="settings">
-    <label>Theme <select id="themeSel"></select></label>
-    <label>Accent <input id="accentIn" type="color"></label>
-    <label>Opacity <span id="pct"></span></label>
-    <input id="op" type="range" min="10" max="100" step="1">
+  <div id="bar" data-tauri-drag-region>
+    <span>
+      <button class="ib" id="libBtn" title="Library"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <b data-tauri-drag-region>Sigilpad</b>
+    </span>
+    <div><button class="ib" id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </div>
-  <input id="add" placeholder="Add a note…" autocomplete="off">
-  <div id="list"></div>
+
+  <!-- note view: open notes as tabs, then the editor -->
+  <div id="noteView" style="display:contents">
+    <div id="tabrow">
+      <button class="ib add" id="plus" title="New note"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div id="tabs"></div>
+    </div>
+    <div class="page" id="pane">
+      <div id="top">
+        <input id="titleIn" placeholder="Title (optional)" autocomplete="off">
+      </div>
+      <div id="fmt"></div>
+      <div id="body" contenteditable="true" data-ph="Dump anything here&hellip;"></div>
+    </div>
+  </div>
+
+  <!-- library: every note, open or closed -->
+  <div class="page" id="library" hidden>
+    <h2>Library <small id="count"></small><button class="ib add" id="libNew" title="New note" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></h2>
+    <div id="rows"></div>
+  </div>
+
+  <!-- settings: its own page -->
+  <div class="page" id="settingsPage" hidden>
+    <h2><button class="ib" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button> Settings</h2>
+    <div class="field"><span>Theme</span><div id="themeHost"></div></div>
+    <div class="field"><span>Accent</span><input id="accentIn" type="color"></div>
+    <div class="field col"><span style="display:flex;justify-content:space-between">Opacity <span id="pct"></span></span><input id="op" type="range" min="10" max="100" step="1"></div>
+  </div>
 </div>
 <script>
   const { Store } = window.__TAURI__.store;
@@ -70,7 +150,40 @@
     paper:  { label: 'Paper yellow', bg: '253,243,170', fg: '#3b3412', card: 'rgba(0,0,0,.07)',       opacity: 95,  dark: false },
     amoled: { label: 'AMOLED',       bg: '0,0,0',       fg: '#dddddd', card: 'rgba(255,255,255,.07)', opacity: 100, dark: true },
   };
-  let store, notes = [], settings = { theme: 'glass', accent: '#6aa9ff', opacity: 45 };
+  const ICON_PIN = '<svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+  const ICON_TRASH = '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>';
+  const ICON_X = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const ICON_CHEV = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+  // One dropdown for the whole app. Items use mousedown preventDefault so opening a menu never steals the text selection.
+  function dropdown(items, onPick, { label } = {}) {
+    const wrap = mk('div', { className: 'dd' }), btn = mk('button', { className: 'dd-btn', type: 'button' }), list = mk('div', { className: 'dd-list', hidden: true });
+    let value = null;
+    const away = e => { if (!wrap.contains(e.target)) close(); };
+    const close = () => { list.hidden = true; document.removeEventListener('pointerdown', away, true); };
+    const paint = () => {
+      btn.replaceChildren(label ?? items.find(i => i.value === value)?.label ?? '');
+      btn.insertAdjacentHTML('beforeend', ICON_CHEV);
+      list.replaceChildren(...items.map(it => {
+        const b = mk('button', { className: 'dd-item' + (it.value === value ? ' sel' : ''), type: 'button' });
+        if (it.swatch) b.append(mk('span', { className: 'sw', style: 'background:' + it.swatch }));
+        b.append(it.label);
+        b.onmousedown = e => e.preventDefault();
+        b.onclick = () => { close(); onPick(it.value); };
+        return b;
+      }));
+    };
+    btn.onmousedown = e => e.preventDefault();
+    btn.onclick = () => { if (!list.hidden) return close(); list.hidden = false; document.addEventListener('pointerdown', away, true); };
+    wrap.append(btn, list);
+    wrap.setValue = v => { value = v; paint(); };
+    paint();
+    return wrap;
+  }
+
+  let store, notes = [], current = null, view = 'note', backView = 'note';
+  let settings = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null };
 
   const persist = () => store.set('notes', notes);
   const saveSettings = () => store.set('settings', settings);
@@ -80,143 +193,349 @@
     root.setProperty('--bg', t.bg); root.setProperty('--fg', t.fg); root.setProperty('--card', t.card);
     root.setProperty('--accent', settings.accent);
     root.colorScheme = t.dark ? 'dark' : 'light';
+    document.documentElement.dataset.mode = t.dark ? 'dark' : 'light';
     applyOpacity(settings.opacity);
   }
 
-  let openId = null; // one note is expanded at a time
-  // Pinned notes always sit above the rest; the sort is stable so manual order is kept inside each group.
-  const normalize = () => { notes = [...notes.filter(n => n.pinned), ...notes.filter(n => !n.pinned)]; };
+  // ---- note bodies are stored as HTML, so anything read back is cut down to a few formatting tags ----
+  const TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'UL', 'LI', 'BR', 'DIV', 'P', 'PRE', 'H1', 'H2', 'FONT', 'SPAN']);
+  // Per-tag attribute rules: value must match, otherwise the attribute is dropped.
+  const ATTRS = {
+    FONT: { size: /^[1-7]$/, color: /^#[0-9a-f]{6}$/i },
+    DIV: { 'data-cb': /^[01]$/ },
+    SPAN: { class: /^tk-[ksncf]$/ },
+  };
+  const BG = /background-color:\s*(#[0-9a-f]{3,6}|rgba?\([\d\s,.]+\))/i;
+  function sanitize(html) {
+    const t = document.createElement('template'); // inert: no scripts run, no images load
+    t.innerHTML = html;
+    const walk = node => {
+      for (const c of [...node.childNodes]) {
+        if (c.nodeType === 3) continue;
+        if (c.nodeType !== 1) { c.remove(); continue; }
+        walk(c);
+        if (!TAGS.has(c.tagName)) { c.replaceWith(...c.childNodes); continue; }
+        const rules = ATTRS[c.tagName] || {};
+        for (const a of [...c.attributes]) {
+          const ok = a.name === 'style' && c.tagName === 'SPAN' ? BG.exec(a.value) : rules[a.name]?.test(a.value);
+          if (!ok) c.removeAttribute(a.name);
+          else if (a.name === 'style') c.setAttribute('style', 'background-color:' + BG.exec(a.value)[1]);
+        }
+      }
+    };
+    walk(t.content);
+    return t.innerHTML;
+  }
+  const plain = html => {
+    const t = document.createElement('template');
+    t.innerHTML = html.replace(/<\/?(div|p|li|pre|ul|h1|h2)\b[^>]*>|<br\s*\/?>/gi, '\n');
+    return t.content.textContent;
+  };
+  const escapeHtml = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lines = n => plain(n.html).split('\n').map(l => l.trim()).filter(Boolean);
+  const labelOf = n => n.title || lines(n)[0] || 'Untitled';
 
-  function render() {
-    const top = list.scrollTop;
-    list.replaceChildren();
-    if (!notes.length) { const e = document.createElement('div'); e.id = 'empty'; e.textContent = 'No notes yet'; list.append(e); return; }
-    notes.forEach((n, i) => list.append(card(n, i)));
-    list.scrollTop = top;
+  // ---- code block colours: a small built-in colourer, re-run shortly after typing stops ----
+  const KW = new Set(('const let var function return if else for while do switch case break continue new class extends import export from default async await try catch finally throw typeof instanceof in of ' +
+    'def lambda pass with as is not and or elif None True False null true false undefined this self super yield void delete public private protected static final abstract interface implements package ' +
+    'fn mut struct enum impl use pub match type int string bool float double char long short byte union goto namespace using').split(' '));
+  const SQL = new Set('select from where insert into update delete create alter drop table join left right inner outer on group by order limit values set and or not null as distinct having union index primary key foreign references'.split(' '));
+  // groups: 1 comment, 2 string, 3 number, 4 word
+  const TOKEN = /(\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|(?<![-\w])--(?:\s[^\n]*|$)|^[ \t]*#[^\n]*|(?<=\s)#\s[^\n]*)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\x60(?:\\[\s\S]|[^\x60\\])*\x60?)|(\b0x[\da-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_$][\w$]*)/gm;
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // Lines are joined with <br>, the same shape the browser makes when you press Enter in a code block.
+  const emit = (cls, text) => text.split('\n').map(l => (l ? (cls ? `<span class="tk-${cls}">${esc(l)}</span>` : esc(l)) : '')).join('<br>');
+  function colour(text) {
+    text = text.replace(/\u00a0/g, ' ');
+    let out = '', last = 0;
+    for (const m of text.matchAll(TOKEN)) {
+      out += emit('', text.slice(last, m.index));
+      let cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : '';
+      if (m[4]) {
+        const w = m[4];
+        if (KW.has(w) || (SQL.has(w.toLowerCase()) && (w === w.toLowerCase() || w === w.toUpperCase()))) cls = 'k';
+        else if (text[m.index + w.length] === '(') cls = 'f';
+      }
+      out += emit(cls, m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + emit('', text.slice(last));
+  }
+  // Text of a code block with each <br> counted as a newline, and the caret as a character offset into it.
+  const textOf = n => (n.nodeType === 3 ? n.data : n.nodeName === 'BR' ? '\n' : [...n.childNodes].map(textOf).join(''));
+  function offsetIn(root, node, off) {
+    let total = 0, found = null;
+    (function visit(n) {
+      if (found !== null) return;
+      if (n === node) { found = total + (n.nodeType === 3 ? off : [...n.childNodes].slice(0, off).reduce((a, c) => a + textOf(c).length, 0)); return; }
+      if (n.nodeType === 3) total += n.length;
+      else if (n.nodeName === 'BR') total += 1;
+      else n.childNodes.forEach(visit);
+    })(root);
+    return found ?? total;
+  }
+  function setCaret(root, off) {
+    let count = 0, placed = false;
+    const r = document.createRange();
+    (function visit(n) {
+      if (placed) return;
+      if (n.nodeType === 3) {
+        if (off <= count + n.length) { r.setStart(n, off - count); placed = true; } else count += n.length;
+      } else if (n.nodeName === 'BR') {
+        if (off === count) { r.setStartBefore(n); placed = true; } else count += 1;
+      } else n.childNodes.forEach(visit);
+    })(root);
+    if (!placed) r.setStart(root, root.childNodes.length);
+    r.collapse(true);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+  let hlTimer = null;
+  const scheduleHl = () => { clearTimeout(hlTimer); hlTimer = setTimeout(highlightAll, 300); };
+  function highlightAll() {
+    clearTimeout(hlTimer);
+    const pres = body.querySelectorAll('pre');
+    if (!pres.length) return;
+    const sel = getSelection();
+    if (sel.rangeCount && !sel.isCollapsed && body.contains(sel.anchorNode)) return; // never disturb a selection
+    let caret = null;
+    if (sel.rangeCount && body.contains(sel.anchorNode)) {
+      const pre = elOf(sel.anchorNode).closest('pre');
+      if (pre) caret = { pre, off: offsetIn(pre, sel.anchorNode, sel.anchorOffset) };
+    }
+    let changed = false;
+    for (const pre of pres) {
+      const html = colour(textOf(pre));
+      if (pre.innerHTML !== html) { pre.innerHTML = html; changed = true; }
+    }
+    if (caret && caret.pre.isConnected) setCaret(caret.pre, caret.off);
+    if (changed && current) { current.html = sanitize(body.innerHTML); persist(); }
   }
 
-  // Pointer-based reorder: native HTML5 drag never started with a real mouse in this WebView2 window.
-  function startDrag(e, grip, el, from) {
-    e.preventDefault();
-    grip.setPointerCapture(e.pointerId);
-    el.classList.add('dragging');
-    let target = null, after = false;
-    const clear = () => list.querySelectorAll('.note').forEach(n => n.classList.remove('over-top', 'over-bottom'));
-    grip.onpointermove = ev => {
+  // ---- views: note editor, library, settings ----
+  function setView(v) {
+    if (v === 'settings' && view !== 'settings') backView = view;
+    view = v;
+    noteView.hidden = v !== 'note'; library.hidden = v !== 'library'; settingsPage.hidden = v !== 'settings';
+    libBtn.classList.toggle('on', v === 'library'); gear.classList.toggle('on', v === 'settings');
+    if (v === 'library') renderLibrary();
+    if (v === 'note') renderTabs();
+  }
+  libBtn.onclick = () => setView(view === 'library' ? 'note' : 'library');
+  gear.onclick = () => setView(view === 'settings' ? backView : 'settings');
+  backBtn.onclick = () => setView(backView);
+
+  const openNotes = () => notes.filter(n => n.open);
+
+  // ---- tabs: only the open notes, a quick view ----
+  function renderTabs() {
+    tabs.replaceChildren();
+    for (const n of openNotes()) {
+      const tab = mk('div', { className: 'tab' + (n === current ? ' active' : ''), title: labelOf(n) });
+      const x = mk('button', { className: 'x', type: 'button', innerHTML: ICON_X, title: 'Close note (it stays in the library)' });
+      x.onclick = e => { e.stopPropagation(); closeNote(n); };
+      tab.append(mk('span', { className: 'lbl', textContent: labelOf(n) }), x);
+      tab.onpointerdown = e => { if (!e.target.closest('.x')) tabPointer(e, tab, n); };
+      tabs.append(tab);
+    }
+    tabs.querySelector('.active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }
+
+  // Pointer-based reorder (native HTML5 drag never started with a real mouse in this WebView2 window).
+  // A press that moves less than 6px is a click that selects the tab.
+  function tabPointer(e, tab, n) {
+    if (e.button !== 0) return;
+    const x0 = e.clientX;
+    let dragging = false, target = null, after = false;
+    tab.setPointerCapture(e.pointerId);
+    const clear = () => tabs.querySelectorAll('.tab').forEach(t => t.classList.remove('over-l', 'over-r'));
+    tab.onpointermove = ev => {
+      if (!dragging && Math.abs(ev.clientX - x0) > 6) { dragging = true; tab.classList.add('dragging'); }
+      if (!dragging) return;
       clear();
-      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.note');
-      target = hit && hit !== el ? hit : null;
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.tab');
+      target = hit && hit !== tab ? hit : null;
       if (!target) return;
       const r = target.getBoundingClientRect();
-      after = ev.clientY > r.top + r.height / 2;
-      target.classList.add(after ? 'over-bottom' : 'over-top');
+      after = ev.clientX > r.left + r.width / 2;
+      target.classList.add(after ? 'over-r' : 'over-l');
     };
     const end = commit => {
-      grip.onpointermove = grip.onpointerup = grip.onpointercancel = null;
-      clear(); el.classList.remove('dragging');
-      if (!commit || !target) return;
-      const moved = notes[from], dest = notes[+target.dataset.i];
-      notes.splice(from, 1);
-      notes.splice(notes.indexOf(dest) + (after ? 1 : 0), 0, moved);
-      normalize(); persist(); render();
+      tab.onpointermove = tab.onpointerup = tab.onpointercancel = null;
+      clear(); tab.classList.remove('dragging');
+      if (!commit) return;
+      if (!dragging) { select(n); return; }
+      if (!target) return;
+      const dest = openNotes()[[...tabs.children].indexOf(target)];
+      notes.splice(notes.indexOf(n), 1);
+      notes.splice(notes.indexOf(dest) + (after ? 1 : 0), 0, n);
+      persist(); renderTabs();
     };
-    grip.onpointerup = () => end(true);
-    grip.onpointercancel = () => end(false);
+    tab.onpointerup = () => end(true);
+    tab.onpointercancel = () => end(false);
   }
 
-  function h(tag, props = {}, ...kids) {
-    const e = Object.assign(document.createElement(tag), props);
-    e.append(...kids);
-    return e;
+  function select(n) {
+    current = n; n.open = true; settings.activeId = n.id; saveSettings(); persist();
+    clearTimeout(hlTimer);
+    titleIn.value = n.title; body.innerHTML = sanitize(n.html);
+    highlightAll();
+    setView('note');
   }
 
-  function card(n, i) {
-    const open = openId === n.id;
-    const grip = h('span', { className: 'grip', textContent: '\u283f' });
-    const box = h('input', { type: 'checkbox', checked: n.done });
-    const el = h('div', { className: 'note' + (n.done ? ' done' : '') + (open ? ' open' : '') });
-    el.dataset.i = i;
-    grip.onpointerdown = e => startDrag(e, grip, el, i);
-    box.onchange = () => { n.done = box.checked; el.classList.toggle('done', n.done); persist(); };
+  function newNote() {
+    const n = { id: crypto.randomUUID(), title: '', html: '', pinned: false, open: true, updated: Date.now() };
+    notes.push(n); select(n); body.focus();
+  }
+  plus.onclick = libNew.onclick = newNote;
 
-    const main = h('div', { className: 'main' });
-    if (open) {
-      const t = h('input', { type: 'text', value: n.title, placeholder: 'Title' });
-      t.oninput = () => { n.title = t.value; persist(); };
-      main.append(t);
-      main.style.cursor = 'default';
-    } else {
-      main.append(h('div', { className: 'title' + (n.title ? '' : ' empty'), textContent: n.title || 'Untitled' }));
-      const first = n.body.split('\n').find(l => l.trim());
-      if (first) main.append(h('div', { className: 'sub', textContent: first }));
-      main.onclick = () => { openId = n.id; render(); };
-    }
-
-    const head = h('div', { className: 'head' }, grip, box, main);
-    if (n.items.length) head.append(h('span', { className: 'chip', textContent: n.items.filter(x => x.done).length + '/' + n.items.length }));
-    const pin = h('button', { className: 'pin' + (n.pinned ? ' on' : ''), textContent: '\u2605', title: n.pinned ? 'Unpin' : 'Pin to top' });
-    pin.onclick = () => { n.pinned = !n.pinned; normalize(); persist(); render(); };
-    head.append(pin);
-    if (open) {
-      const fold = h('button', { className: 'fold', textContent: '\u25b4', title: 'Collapse' });
-      fold.onclick = () => { openId = null; render(); };
-      head.append(fold);
-    } else {
-      const del = h('button', { className: 'del', textContent: '\u2715', title: 'Delete' });
-      del.onclick = () => { notes.splice(notes.indexOf(n), 1); persist(); render(); };
-      head.append(del);
-    }
-    el.append(head);
-    if (open) el.append(editor(n));
-    return el;
+  // Closing only takes the note off the tab bar; it stays in the library.
+  function closeNote(n) {
+    const i = openNotes().indexOf(n);
+    n.open = false; persist();
+    if (n !== current) { renderTabs(); return; }
+    const rest = openNotes();
+    if (rest.length) select(rest[Math.min(i, rest.length - 1)]);
+    else { current = null; settings.activeId = null; saveSettings(); setView('library'); }
   }
 
-  function editor(n) {
-    const body = h('textarea', { value: n.body, placeholder: 'Write something\u2026' });
-    const fit = () => { body.style.height = 'auto'; body.style.height = body.scrollHeight + 'px'; };
-    body.oninput = () => { n.body = body.value; fit(); persist(); };
-    requestAnimationFrame(fit);
+  titleIn.oninput = () => { current.title = titleIn.value; current.updated = Date.now(); persist(); renderTabs(); };
 
-    const addItem = h('input', { type: 'text', className: 'add-item', placeholder: 'Add a checklist item\u2026' });
-    addItem.onkeydown = e => {
-      const t = addItem.value.trim();
-      if (e.key !== 'Enter' || !t) return;
-      n.items.push({ id: crypto.randomUUID(), text: t, done: false });
-      persist(); render(); list.querySelector('.add-item')?.focus();
+  // ---- library: every note, pinned first, then most recently edited ----
+  function renderLibrary() {
+    count.textContent = notes.length ? `${notes.length} note${notes.length === 1 ? '' : 's'}` : '';
+    rows.replaceChildren();
+    if (!notes.length) { rows.append(Object.assign(document.createElement('div'), { id: 'empty', textContent: 'No notes yet' })); return; }
+    const sorted = [...notes].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
+    for (const n of sorted) rows.append(libRow(n));
+  }
+
+  function libRow(n) {
+    const mk = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    const row = mk('div', { className: 'row' + (n.pinned ? ' pinned' : '') });
+    const meta = mk('div', { className: 'meta' });
+    meta.append(mk('div', { className: 't', textContent: labelOf(n) }));
+    const sub = n.title ? lines(n)[0] : lines(n)[1];
+    if (sub) meta.append(mk('div', { className: 's', textContent: sub }));
+    const pin = mk('button', { className: 'ib pinb', innerHTML: ICON_PIN, title: n.pinned ? 'Unpin' : 'Pin to top' });
+    const del = mk('button', { className: 'ib delb', innerHTML: ICON_TRASH, title: 'Delete note' });
+    row.append(meta);
+    if (n.open) row.append(mk('span', { className: 'chip', textContent: 'open' }));
+    row.append(mk('span', { className: 'when', textContent: new Date(n.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }), pin, del);
+
+    row.onclick = () => select(n);
+    pin.onclick = e => { e.stopPropagation(); n.pinned = !n.pinned; persist(); renderLibrary(); };
+    // Deleting loses the note for good, so the button asks twice.
+    let timer = null;
+    const disarm = () => { clearTimeout(timer); timer = null; del.classList.remove('armed'); del.innerHTML = ICON_TRASH; };
+    del.onclick = e => {
+      e.stopPropagation();
+      if (!timer) { del.classList.add('armed'); del.textContent = 'Delete?'; timer = setTimeout(disarm, 3000); return; }
+      notes.splice(notes.indexOf(n), 1);
+      if (current === n) { current = null; settings.activeId = null; saveSettings(); }
+      persist(); renderLibrary();
     };
-
-    const rows = n.items.map(it => {
-      const cb = h('input', { type: 'checkbox', checked: it.done });
-      const tx = h('input', { type: 'text', value: it.text });
-      const rm = h('button', { textContent: '\u2715', title: 'Remove item' });
-      const row = h('div', { className: 'item' + (it.done ? ' done' : '') }, cb, tx, rm);
-      cb.onchange = () => { it.done = cb.checked; persist(); render(); };
-      tx.oninput = () => { it.text = tx.value; persist(); };
-      tx.onkeydown = e => { if (e.key === 'Enter') addItem.focus(); };
-      rm.onclick = () => { n.items.splice(n.items.indexOf(it), 1); persist(); render(); };
-      return row;
-    });
-    return h('div', { className: 'editor' }, body, ...rows, addItem);
+    return row;
   }
 
-  add.onkeydown = e => {
-    const t = add.value.trim();
-    if (e.key !== 'Enter' || !t) return;
-    notes.unshift({ id: crypto.randomUUID(), title: t, body: '', items: [], pinned: false, done: false });
-    normalize(); add.value = ''; persist(); render();
+  // ---- editor ----
+  body.oninput = () => {
+    if (!current) return;
+    current.html = sanitize(body.innerHTML); current.updated = Date.now(); persist();
+    const t = tabs.querySelector('.active'); if (t) t.title = t.firstChild.textContent = labelOf(current);
+    scheduleHl();
   };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { openId = null; render(); } });
+  // Paste as plain text so no foreign markup or styles enter a note.
+  body.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
 
-  gear.onclick = () => settings_.classList.toggle('open');
-  for (const [k, t] of Object.entries(THEMES)) themeSel.add(new Option(t.label, k));
-  themeSel.onchange = () => {
-    settings.theme = themeSel.value; settings.opacity = THEMES[settings.theme].opacity;
-    op.value = settings.opacity; applyTheme(); saveSettings();
+  // Pickers and the size menu take focus away from the text, so remember the selection and put it back.
+  let saved = null;
+  document.addEventListener('selectionchange', () => {
+    const s = getSelection();
+    if (s.rangeCount && body.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange();
+  });
+  const restore = () => {
+    body.focus();
+    if (saved) { const s = getSelection(); s.removeAllRanges(); s.addRange(saved); }
   };
+  const run = (cmd, val) => { restore(); document.execCommand(cmd, false, val); };
+
+  const elOf = n => (n?.nodeType === 3 ? n.parentElement : n);
+  const blockOf = () => { let e = elOf(getSelection().anchorNode); while (e && e.parentElement !== body) e = e.parentElement; return e; };
+  const inside = sel => elOf(getSelection().anchorNode)?.closest(sel);
+  const toggleBlock = tag => { restore(); document.execCommand('formatBlock', false, inside(tag) ? 'div' : tag); };
+  function toggleCheckbox() {
+    restore();
+    const cb = inside('div[data-cb]');
+    if (cb && body.contains(cb)) cb.removeAttribute('data-cb');
+    else {
+      document.execCommand('formatBlock', false, 'div');
+      const b = blockOf();
+      if (b?.tagName === 'DIV') b.setAttribute('data-cb', '0');
+    }
+    body.dispatchEvent(new Event('input'));
+  }
+
+  const btn = (label, title, fn, style) => {
+    const b = Object.assign(document.createElement('button'), { textContent: label, title });
+    if (style) b.style.cssText = style;
+    b.onmousedown = e => e.preventDefault(); // keep the text selection in the body
+    b.onclick = fn;
+    return b;
+  };
+  const colorBtn = (label, title, init, fn, style) => {
+    const l = Object.assign(document.createElement('label'), { textContent: label, title });
+    l.style.cssText = style(init);
+    const i = Object.assign(document.createElement('input'), { type: 'color', value: init });
+    i.onchange = () => { l.style.cssText = style(i.value); fn(i.value); };
+    l.append(i);
+    return l;
+  };
+  const sep = () => Object.assign(document.createElement('span'), { className: 'sep' });
+  const sizeDd = dropdown([['Small', 2], ['Normal', 3], ['Large', 5], ['Huge', 6]].map(([label, value]) => ({ label, value })), v => run('fontSize', v), { label: 'Size' });
+  sizeDd.title = 'Font size';
+
+  fmt.append(
+    btn('B', 'Bold (Ctrl+B)', () => run('bold'), 'font-weight:700'),
+    btn('I', 'Italic (Ctrl+I)', () => run('italic'), 'font-style:italic'),
+    btn('U', 'Underline (Ctrl+U)', () => run('underline'), 'text-decoration:underline'),
+    btn('abc', 'Strikethrough', () => run('strikeThrough'), 'text-decoration:line-through'),
+    sep(),
+    btn('H1', 'Heading 1', () => toggleBlock('h1'), 'font-weight:700'),
+    btn('H2', 'Heading 2', () => toggleBlock('h2'), 'font-weight:700'),
+    sizeDd,
+    colorBtn('A', 'Text colour', '#ff6b6b', v => run('foreColor', v), c => `border-bottom:3px solid ${c};border-radius:0`),
+    colorBtn('ab', 'Highlight', '#ffe066', v => run('hiliteColor', v), c => `background:${c};color:#222`),
+    sep(),
+    btn('•≡', 'Bullet list', () => run('insertUnorderedList')),
+    btn('☐', 'Checkbox line', toggleCheckbox),
+    btn('</>', 'Code block', () => toggleBlock('pre'), 'font-family:Consolas,monospace'));
+
+  // Click the box area of a checkbox line to tick it.
+  body.onclick = e => {
+    const b = e.target.closest?.('div[data-cb]');
+    if (!b || !body.contains(b) || e.clientX - b.getBoundingClientRect().left > 24) return;
+    b.setAttribute('data-cb', b.getAttribute('data-cb') === '1' ? '0' : '1');
+    body.dispatchEvent(new Event('input'));
+  };
+  body.onkeydown = e => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    const cb = inside('div[data-cb]');
+    if (!cb) return;
+    // Enter on an empty checkbox line ends the checklist; otherwise the new line starts unticked.
+    if (!cb.textContent.trim()) { e.preventDefault(); cb.removeAttribute('data-cb'); body.dispatchEvent(new Event('input')); return; }
+    setTimeout(() => { inside('div[data-cb]')?.setAttribute('data-cb', '0'); body.dispatchEvent(new Event('input')); });
+  };
+
+  // ---- settings ----
+  const themeDd = dropdown(Object.entries(THEMES).map(([value, t]) => ({ value, label: t.label, swatch: `rgb(${t.bg})` })), k => {
+    settings.theme = k; settings.opacity = THEMES[k].opacity;
+    themeDd.setValue(k); op.value = settings.opacity; applyTheme(); saveSettings();
+  });
+  themeDd.classList.add('right');
+  themeHost.replaceWith(themeDd);
   accentIn.oninput = () => { settings.accent = accentIn.value; applyTheme(); saveSettings(); };
   op.oninput = () => { settings.opacity = +op.value; applyOpacity(settings.opacity); saveSettings(); };
-  const settings_ = document.getElementById('settings');
-  window.__TAURI__.event.listen('open-settings', () => settings_.classList.add('open'));
+  window.__TAURI__.event.listen('open-settings', () => setView('settings'));
 
   // autoSave debounces disk writes; flush when the widget loses focus so a kill never loses much.
   window.addEventListener('blur', () => store && store.save());
@@ -224,18 +543,22 @@
   (async () => {
     try {
       store = await Store.load('notes.json', { autoSave: 300 });
-      notes = (await store.get('notes')) || [];
-      // Older saves had { text, done }; upgrade them to the richer shape.
-      notes = notes.map(n => ({ id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', body: n.body || '', items: n.items || [], pinned: !!n.pinned, done: !!n.done }));
-      normalize();
+      const raw = (await store.get('notes')) || [];
+      // Upgrade older saves: { text, done } and { title, body, items } become one rich-text body.
+      notes = raw.map(n => {
+        let html = n.html ?? escapeHtml(n.body || '').replace(/\n/g, '<br>');
+        if (n.html === undefined) for (const it of n.items || []) html += `<div data-cb="${it.done ? 1 : 0}">${escapeHtml(it.text)}</div>`;
+        return { id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', html, pinned: !!n.pinned, open: n.open ?? true, updated: n.updated ?? Date.now() };
+      });
       settings = { ...settings, ...(await store.get('settings')) };
-      themeSel.value = THEMES[settings.theme] ? settings.theme : 'glass'; accentIn.value = settings.accent; op.value = settings.opacity;
+      themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
       applyTheme();
-      render();
+      const start = notes.find(n => n.id === settings.activeId && n.open) || openNotes()[0];
+      if (!notes.length) newNote(); else if (start) select(start); else setView('library');
     } catch (err) {
-      // Never show an empty list on a failed load: a later save would overwrite the real notes.
-      list.textContent = 'Could not load notes: ' + err;
-      add.disabled = true;
+      // Never show an empty note on a failed load: a later save would overwrite the real notes.
+      document.getElementById('app').append(Object.assign(document.createElement('div'), { textContent: 'Could not load notes: ' + err, style: 'padding:10px' }));
+      noteView.hidden = true;
     }
   })();
 </script>
