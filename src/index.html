@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Spike</title>
+<style>
+  :root { --opacity: .5; }
+  html, body { margin: 0; height: 100%; background: transparent; font: 14px system-ui; color: #eee; }
+  /* Fully transparent pixels are click-through on Windows, so the window needs a visible fill to be draggable. */
+  #app { height: 100%; box-sizing: border-box; border-radius: 14px; background: rgba(20,20,20,var(--opacity)); }
+  #bar { height: 28px; cursor: move; }
+  .card { margin: 8px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.08); }
+  input[type=range] { width: 100%; }
+</style>
+<div id="app">
+  <div id="bar" data-tauri-drag-region></div>
+  <div class="card">Drag the strip above to move the widget.</div>
+  <div class="card">
+    Opacity <span id="pct"></span>
+    <input id="op" type="range" min="10" max="100" step="1">
+  </div>
+  <div class="card"><button id="btnTop">Toggle on top</button> <span id="log"></span></div>
+</div>
+<script>
+  const w = window.__TAURI__.window.getCurrentWindow();
+  const set = v => {
+    document.documentElement.style.setProperty('--opacity', v / 100);
+    pct.textContent = v + '%';
+    try { localStorage.setItem('opacity', v); } catch {}
+  };
+  let saved = 50; try { saved = +localStorage.getItem('opacity') || 50; } catch {}
+  op.value = saved; set(saved);
+  op.oninput = () => set(+op.value);
+  let onTop = false;
+  btnTop.onclick = () => { onTop = !onTop; w.setAlwaysOnBottom(!onTop); w.setAlwaysOnTop(onTop); };
+  w.onFocusChanged(({ payload }) => { log.textContent = 'focused: ' + payload; });
+</script>
