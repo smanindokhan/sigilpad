@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Sigilpad</title>
 <style>
-  :root { --opacity: .5; --bg: 20,20,20; --fg: #eee; --accent: #6aa9ff; --radius: 12px; }
+  :root { --opacity: .5; --bg: 20,20,20; --fg: #eee; --accent: #6aa9ff; --radius: 12px; --card: rgba(255,255,255,.08); }
   html, body { margin: 0; height: 100%; background: transparent; font: 14px system-ui; color: var(--fg); }
   /* Fully transparent pixels are click-through on Windows, so the window needs a visible fill to be draggable. */
   #app { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; border-radius: 14px; background: rgba(var(--bg), var(--opacity)); }
@@ -10,13 +10,18 @@
   #bar b { opacity: .7; font-weight: 600; }
   button { background: none; border: 0; color: inherit; cursor: pointer; opacity: .6; font-size: 15px; }
   button:hover { opacity: 1; }
-  #settings { display: none; margin: 0 10px 6px; padding: 8px 10px; border-radius: var(--radius); background: rgba(255,255,255,.08); }
+  #settings { display: none; margin: 0 10px 6px; padding: 8px 10px; border-radius: var(--radius); background: var(--card); }
+  #settings label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+  #settings select, #settings input[type=color] { border: 0; border-radius: 8px; background: var(--card); color: inherit; font: inherit; padding: 3px 6px; }
+  #settings input[type=color] { width: 44px; height: 26px; padding: 0; cursor: pointer; }
   #settings.open { display: block; }
-  input[type=range] { width: 100%; accent-color: var(--accent); }
-  #add { margin: 0 10px 8px; padding: 9px 12px; border: 0; outline: 0; border-radius: var(--radius); background: rgba(255,255,255,.1); color: inherit; font: inherit; }
+  input[type=range] { width: 100%; }
+  input[type=range], input[type=checkbox] { accent-color: var(--accent); }
+  ::placeholder { color: inherit; opacity: .5; }
+  #add { margin: 0 10px 8px; padding: 9px 12px; border: 0; outline: 0; border-radius: var(--radius); background: var(--card); color: inherit; font: inherit; }
   #add:focus { box-shadow: 0 0 0 1.5px var(--accent); }
   #list { flex: 1; overflow-y: auto; padding: 0 10px 10px; }
-  .note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: rgba(255,255,255,.08); }
+  .note { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 9px 10px; border-radius: var(--radius); background: var(--card); }
   .note.dragging { opacity: .5; }
   .note.over-top { box-shadow: 0 -2px 0 var(--accent); }
   .note.over-bottom { box-shadow: 0 2px 0 var(--accent); }
@@ -29,17 +34,38 @@
 </style>
 <div id="app">
   <div id="bar" data-tauri-drag-region><b data-tauri-drag-region>Sigilpad</b><button id="gear" title="Settings">&#9881;</button></div>
-  <div id="settings">Opacity <span id="pct"></span><input id="op" type="range" min="10" max="100" step="1"></div>
+  <div id="settings">
+    <label>Theme <select id="themeSel"></select></label>
+    <label>Accent <input id="accentIn" type="color"></label>
+    <label>Opacity <span id="pct"></span></label>
+    <input id="op" type="range" min="10" max="100" step="1">
+  </div>
   <input id="add" placeholder="Add a note…" autocomplete="off">
   <div id="list"></div>
 </div>
 <script>
   const { Store } = window.__TAURI__.store;
   const root = document.documentElement.style;
-  let store, notes = [], settings = { opacity: 50 };
+  // Selecting a theme also sets its default opacity (glass is see-through, the rest are near solid).
+  const THEMES = {
+    glass:  { label: 'Glass',        bg: '20,20,30',    fg: '#eeeeee', card: 'rgba(255,255,255,.08)', opacity: 45,  dark: true },
+    dark:   { label: 'Dark',         bg: '28,28,30',    fg: '#eeeeee', card: 'rgba(255,255,255,.08)', opacity: 95,  dark: true },
+    light:  { label: 'Light',        bg: '250,250,250', fg: '#222222', card: 'rgba(0,0,0,.06)',       opacity: 95,  dark: false },
+    paper:  { label: 'Paper yellow', bg: '253,243,170', fg: '#3b3412', card: 'rgba(0,0,0,.07)',       opacity: 95,  dark: false },
+    amoled: { label: 'AMOLED',       bg: '0,0,0',       fg: '#dddddd', card: 'rgba(255,255,255,.07)', opacity: 100, dark: true },
+  };
+  let store, notes = [], settings = { theme: 'glass', accent: '#6aa9ff', opacity: 45 };
 
   const persist = () => store.set('notes', notes);
+  const saveSettings = () => store.set('settings', settings);
   const applyOpacity = v => { root.setProperty('--opacity', v / 100); pct.textContent = v + '%'; };
+  function applyTheme() {
+    const t = THEMES[settings.theme] || THEMES.glass;
+    root.setProperty('--bg', t.bg); root.setProperty('--fg', t.fg); root.setProperty('--card', t.card);
+    root.setProperty('--accent', settings.accent);
+    root.colorScheme = t.dark ? 'dark' : 'light';
+    applyOpacity(settings.opacity);
+  }
 
   function render() {
     list.replaceChildren();
@@ -115,7 +141,13 @@
   };
 
   gear.onclick = () => settings_.classList.toggle('open');
-  op.oninput = () => { settings.opacity = +op.value; applyOpacity(settings.opacity); store.set('settings', settings); };
+  for (const [k, t] of Object.entries(THEMES)) themeSel.add(new Option(t.label, k));
+  themeSel.onchange = () => {
+    settings.theme = themeSel.value; settings.opacity = THEMES[settings.theme].opacity;
+    op.value = settings.opacity; applyTheme(); saveSettings();
+  };
+  accentIn.oninput = () => { settings.accent = accentIn.value; applyTheme(); saveSettings(); };
+  op.oninput = () => { settings.opacity = +op.value; applyOpacity(settings.opacity); saveSettings(); };
   const settings_ = document.getElementById('settings');
   window.__TAURI__.event.listen('open-settings', () => settings_.classList.add('open'));
 
@@ -127,7 +159,8 @@
       store = await Store.load('notes.json', { autoSave: 300 });
       notes = (await store.get('notes')) || [];
       settings = { ...settings, ...(await store.get('settings')) };
-      op.value = settings.opacity; applyOpacity(settings.opacity);
+      themeSel.value = THEMES[settings.theme] ? settings.theme : 'glass'; accentIn.value = settings.accent; op.value = settings.opacity;
+      applyTheme();
       render();
     } catch (err) {
       // Never show an empty list on a failed load: a later save would overwrite the real notes.
