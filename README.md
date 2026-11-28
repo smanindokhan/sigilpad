@@ -7,7 +7,7 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg)
 ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg)
-![Version](https://img.shields.io/badge/version-0.1.1-green.svg)
+![Version](https://img.shields.io/badge/version-0.2.0-green.svg)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)
 
 <p align="center">

@@ -1,6 +1,6 @@
 [package]
 name = "sigilpad"
-version = "0.1.1"
+version = "0.2.0"
 description = "Sigilpad: a desktop notes widget"
 authors = ["you"]
 license = "MIT"
