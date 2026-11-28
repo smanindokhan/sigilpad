@@ -112,6 +112,7 @@
 
   /* settings */
   #locPath { font: 12px/1.4 Consolas, 'Cascadia Mono', monospace; opacity: .7; overflow-wrap: anywhere; }
+  .btn.sm { min-height: 24px; padding: 2px 10px; font-size: 12px; }
   .btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .btn { min-height: 30px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
   .btn:hover { opacity: 1; background: var(--hover); }
@@ -346,7 +347,7 @@
     <div class="field col" id="locField">
       <span>Notes location</span>
       <code id="locPath"></code>
-      <div class="btns"><button class="btn" id="locChange" type="button">Change&hellip;</button><button class="btn" id="locReset" type="button" hidden>Use default</button></div>
+      <div class="btns"><button class="btn sm" id="locChange" type="button">Change&hellip;</button><button class="btn sm" id="locOpen" type="button" title="Show notes.json in File Explorer">Open folder</button><button class="btn sm" id="locReset" type="button" hidden>Use default</button></div>
       <div id="locMsg" hidden></div>
     </div>
     <div class="field"><span>Keep above other windows</span><input id="onTopSw" class="switch" type="checkbox"></div>
@@ -1569,6 +1570,7 @@
         Object.assign(mk('button', { className: 'btn', type: 'button', textContent: 'Cancel' }), { onclick: () => { locMsg.hidden = true; } })));
     locMsg.hidden = false;
   }
+  locOpen.onclick = () => window.__TAURI__.core.invoke('show_in_folder', { path: locPath.textContent });
   locChange.onclick = async () => {
     const dir = await window.__TAURI__.dialog.open({ directory: true, multiple: false, title: 'Choose where Sigilpad saves your notes' });
     if (dir) switchTo(dir);

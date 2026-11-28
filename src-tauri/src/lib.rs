@@ -38,6 +38,16 @@ fn save_text(path: String, contents: String) -> Result<(), String> {
     std::fs::write(path, contents).map_err(|e| e.to_string())
 }
 
+// Opens File Explorer with the notes file selected (or the folder, if the file is not there yet).
+#[tauri::command]
+fn show_in_folder(path: String) -> Result<(), String> {
+    std::process::Command::new("explorer")
+        .arg(format!("/select,{}", path))
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[derive(serde::Serialize)]
 struct Geo {
     x: i32,
@@ -125,7 +135,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(HotkeyOk(AtomicBool::new(false)))
-        .invoke_handler(tauri::generate_handler![hotkey_ok, save_text, get_geometry, set_mode, win_minimize, win_toggle_max, win_hide])
+        .invoke_handler(tauri::generate_handler![hotkey_ok, save_text, show_in_folder, get_geometry, set_mode, win_minimize, win_toggle_max, win_hide])
         .setup(|app| {
             // First run of an installed (release) build switches "Launch at login" on. The marker file stops it
             // from turning itself back on after you untick it in the tray. Debug builds never register themselves.
