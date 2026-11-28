@@ -54,7 +54,7 @@ Your notes live in one file, `%APPDATA%\com.sigilpad.app\notes.json`. **Settings
 
 ## Development
 
-Built with Tauri 2 and one plain HTML file, [`src/index.html`](src/index.html). You need [Rust](https://rustup.rs), the Visual Studio C++ build tools and `cargo install tauri-cli --locked`.
+Built with Tauri 2 and one plain HTML file, [`src/index.html`](src/index.html). The live demo on the website is that same file running in a browser: `python tools/make_demo.py` regenerates it after a change. You need [Rust](https://rustup.rs), the Visual Studio C++ build tools and `cargo install tauri-cli --locked`.
 
 ```powershell
 cargo tauri dev      # run with live reload

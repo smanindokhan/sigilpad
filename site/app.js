@@ -64,49 +64,10 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   paint();
 })();
 
-// ---- the working widget ----
-(function () {
-  const body = document.getElementById('w-body'), tagsEl = document.getElementById('w-tags'), titleEl = document.getElementById('w-title'), stat = document.getElementById('w-stat');
-  if (!body) return;
-  const notes = [
-    { title: 'Sunday dump', tags: ['ideas'], html: '<div>This note works. Type here.</div><div data-cb="0">Tick this one</div><div data-cb="1">Add a tag above</div><div data-cb="0">Call mum back</div>' },
-    { title: 'Groceries', tags: ['home'], html: '<div data-cb="0">oat milk</div><div data-cb="1">eggs</div><div data-cb="0">basil</div>' },
-  ];
-  let cur = 0;
-  const hue = t => Math.abs([...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 360;
-  const count = () => {
-    const txt = body.innerText.trim();
-    stat.textContent = (txt ? txt.split(/\s+/).length : 0) + ' words, ' + txt.length + ' characters';
-  };
-  function renderTags() {
-    tagsEl.replaceChildren();
-    for (const t of notes[cur].tags) {
-      const s = document.createElement('span');
-      s.className = 'tg'; s.textContent = '#' + t;
-      s.style.cssText = `background:hsl(${hue(t)} 55% 55% / .22);border-color:hsl(${hue(t)} 55% 55% / .55)`;
-      tagsEl.append(s);
-    }
-    const inp = document.createElement('input');
-    inp.placeholder = '+ tag'; inp.maxLength = 20; inp.setAttribute('aria-label', 'Add a tag');
-    inp.onkeydown = e => {
-      if (e.key !== 'Enter' || !inp.value.trim()) return;
-      const t = inp.value.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-');
-      if (!notes[cur].tags.includes(t)) notes[cur].tags.push(t);
-      renderTags(); tagsEl.querySelector('input').focus();
-    };
-    tagsEl.append(inp);
-  }
-  function show(i) {
-    notes[cur].html = body.innerHTML;
-    cur = i;
-    document.querySelectorAll('.w-tab').forEach((t, k) => t.classList.toggle('on', k === i));
-    titleEl.textContent = notes[i].title; body.innerHTML = notes[i].html; renderTags(); count();
-  }
-  document.querySelectorAll('.w-tab').forEach((t, k) => t.onclick = () => show(k));
-  body.addEventListener('input', count);
-  body.addEventListener('click', e => {
-    const d = e.target.closest('div[data-cb]');
-    if (d && e.offsetX < 24 && e.target === d) { d.dataset.cb = d.dataset.cb === '1' ? '0' : '1'; count(); }
-  });
-  body.innerHTML = notes[0].html; renderTags(); count();
-})();
+// ---- the real app in the frame: its expand button asks this page for more room ----
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.sigilpad !== 'mode') return;
+  const sec = document.getElementById('try'), full = !!e.data.full;
+  sec.classList.toggle('is-full', full);
+  if (full) sec.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+});

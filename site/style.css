@@ -1,6 +1,5 @@
 /* Hallmark v2.0.0 · theme: midnight (dealt 2/3, pixel type and notched corners by request) · genre: atmospheric · job: download · nav: floating pill, wordmark, links, two actions · footer: one quiet line · hero: video beside the headline · signature: the 20-second video, playing in the hero */
 /* Hallmark · critique: dark midnight ground, one azure signal, the pixel spellbook and a looping video lead; the type and spacing stay small */
-/* Hallmark · waive 24b · the widget fragment keeps the product's own 10px and 14px interface spacing · fragment is the real Sigilpad interface */
 :root {
   --color-paper: oklch(14% 0.05 275); --color-paper-2: oklch(18.5% 0.055 275); --color-paper-3: oklch(23% 0.06 275);
   --color-ink: oklch(95% 0.016 260); --color-ink-2: oklch(88% 0.05 255); --color-muted: oklch(73% 0.045 268);
@@ -12,9 +11,6 @@
   --wrap: 1080px; --gutter: clamp(20px, 4vw, 48px); --gap: 24px; --notch: 4px;
   --shadow-card: 0 24px 48px -24px oklch(6% 0.04 275 / 0.7);
   --ease-out: cubic-bezier(.2, .7, .2, 1); --dur: 600ms;
-  /* the working widget keeps the product's own dark interface */
-  --w-bg: oklch(22% 0.01 270); --w-bar: oklch(28% 0.012 270); --w-field: oklch(30% 0.012 270); --w-line: oklch(38% 0.012 270);
-  --w-ink: oklch(92% 0.01 270); --w-muted: oklch(66% 0.01 270); --w-blue: oklch(76% 0.11 250); --w-tab: oklch(30% 0.03 235);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
@@ -27,7 +23,6 @@ h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
-.w-body, .w-tags input { caret-color: var(--w-blue); }
 .wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
 section { position: relative; z-index: 1; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: 0; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
@@ -45,7 +40,7 @@ h3 { font-size: var(--text-h3); line-height: 1.25; }
 @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .8; } }
 
 /* pixel-notched corners */
-.btn, .vframe, .well, .tiles details, .feat img, .vpill {
+.btn, .vframe, .desk, .tiles details, .feat img, .vpill {
   clip-path: polygon(0 var(--notch), var(--notch) var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)));
 }
 
@@ -89,30 +84,16 @@ h3 { font-size: var(--text-h3); line-height: 1.25; }
 
 /* try it */
 .try { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: center; padding: 56px 0 80px; }
-.well { background: var(--color-paper-2); padding: 40px 24px; display: grid; place-items: center; }
 .try-text { display: grid; gap: 16px; max-width: 28em; }
 .try-text p { color: var(--color-ink-2); }
 
-/* the working widget (its own interface conventions apply inside data-ui) */
-.widget { width: 100%; max-width: 340px; background: var(--w-bg); color: var(--w-ink); border-radius: 12px; padding: 12px; font: 400 14px/1.4 system-ui, "Segoe UI", sans-serif; }
-.w-bar { display: flex; align-items: center; gap: 12px; height: 32px; opacity: .85; }
-.w-bar b { font-weight: 600; }
-.w-sp { flex: 1; }
-.w-tabs { display: flex; gap: 4px; align-items: center; border-bottom: 1px solid var(--w-line); margin-bottom: 12px; } /* taste-skill-ignore: the widget fragment keeps the product's own borders */
-.w-plus { width: 26px; height: 26px; border-radius: 6px; font-size: 18px; opacity: .8; }
-.w-tab { padding: 8px 12px; border-radius: 6px 6px 0 0; font-size: 13px; opacity: .7; }
-.w-tab.on { background: var(--w-tab); opacity: 1; border-bottom: 2px solid var(--w-blue); }
-.w-title { background: var(--w-field); border: 1px solid var(--w-line); border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 15px; } /* taste-skill-ignore: widget fragment */
-.w-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; min-height: 28px; }
-.tg { padding: 4px 12px; border-radius: 999px; border: 1px solid; font-size: 13px; } /* taste-skill-ignore: widget fragment */
-.w-tags input { width: 80px; background: none; border: 0; outline: 0; color: var(--w-muted); font: inherit; font-size: 13px; }
-.w-body { min-height: 150px; background: var(--w-field); border-radius: 8px; padding: 12px 16px; outline: 0; font-size: 15px; line-height: 1.5; }
-.w-body:focus { box-shadow: 0 0 0 2px var(--w-blue); } /* taste-skill-ignore: widget fragment focus */
-.w-body div[data-cb] { position: relative; padding-left: 28px; cursor: text; }
-.w-body div[data-cb]::before { content: ''; position: absolute; left: 2px; top: .4em; width: 14px; height: 14px; border: 1.5px solid var(--w-muted); border-radius: 3px; cursor: pointer; }
-.w-body div[data-cb="1"] { text-decoration: line-through; color: var(--w-muted); }
-.w-body div[data-cb="1"]::before { background: var(--w-blue); border-color: var(--w-blue); }
-.w-stat { margin-top: 8px; font-size: 13px; color: var(--w-muted); }
+/* the real app in a frame, on a backdrop like a desktop */
+.desk { display: grid; place-items: center; padding: 32px 16px; background: color-mix(in srgb, var(--color-paper-2) 55%, transparent); min-height: 516px; }
+.desk iframe { display: block; width: 340px; max-width: 100%; height: 452px; border: 0; background: transparent; color-scheme: normal; }
+.try.is-full { grid-template-columns: minmax(0, 1fr); }
+.try.is-full .desk { padding: 24px; }
+.try.is-full .desk iframe { width: 100%; height: 640px; }
+.try.is-full .try-text { order: -1; }
 
 /* features */
 .features { padding: 56px 0 40px; }
