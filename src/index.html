@@ -156,18 +156,71 @@
   .row .due.over { color: #ff8a65; }
   .row .due svg, .row .lk svg { width: 12px; height: 12px; }
   .row .lk { opacity: .6; display: inline-flex; }
+
+  #noteView { display: contents; }
+  /* ---- full-size window: its own title bar, a grouped sidebar and a centred page ---- */
+  #logo, #winbtns { display: none; }
+  #libNew .lbl, .row .dot, .grp { display: none; }
+  #app.full {
+    border-radius: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr);
+    background:
+      radial-gradient(900px 520px at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+      radial-gradient(700px 420px at 100% 100%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      rgb(var(--bg));
+  }
+  #app.full #bar { grid-column: 1 / -1; grid-row: 1; cursor: default; padding: 0 0 0 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, rgb(var(--bg)) 70%, transparent); }
+  #app.full #bar > span { gap: 10px; }
+  #app.full #logo { display: block; }
+  #app.full #bar b { font: 600 16px Georgia, 'Palatino Linotype', serif; letter-spacing: .08em; opacity: .95; margin: 0; }
+  #app.full #winbtns { display: flex; gap: 0; margin-left: 10px; }
+  .wb { width: 46px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; opacity: .7; padding: 0; }
+  .wb:hover { background: var(--hover); opacity: 1; }
+  .wb.close:hover { background: #e5484d; color: #fff; }
+  .wb svg { width: 15px; height: 15px; }
+  #app.full #libBtn { display: none; }
+
+  #app.full #library { grid-column: 1; grid-row: 2; overflow: hidden; padding: 16px 12px 12px; gap: 12px; border-right: 1px solid var(--line); background: color-mix(in srgb, rgb(var(--bg)) 55%, transparent); }
+  #app.full #library h2 { margin: 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+  #app.full #libNew { width: auto; height: 30px; padding: 0 12px 0 8px; gap: 6px; opacity: 1; font-size: 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  #app.full #libNew:hover { background: color-mix(in srgb, var(--accent) 34%, transparent); }
+  #app.full #libNew .lbl { display: inline; }
+  #app.full #q { border-radius: 999px; padding: 4px 14px; }
+  #app.full .grp { display: block; margin: 14px 4px 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .5; }
+  #app.full .grp:first-child { margin-top: 2px; }
+  #app.full .row { position: relative; margin-bottom: 2px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; }
+  #app.full .row:hover { background: var(--hover); }
+  #app.full .row.active { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+  #app.full .row .chip { display: none; }
+  #app.full .row .dot { display: block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .85; }
+
+  #app.full #noteView { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
+  #app.full #tabrow { width: calc(100% - 64px); max-width: 860px; margin: 14px 0 6px; }
+  #app.full #pane { width: 100%; max-width: 924px; box-sizing: border-box; padding: 0 32px 18px; gap: 10px; }
+  #app.full #titleIn { height: 56px; padding: 0 2px; font: 700 28px Georgia, 'Palatino Linotype', serif; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+  #app.full #titleIn:focus { border-bottom-color: var(--accent); box-shadow: none; }
+  #app.full #fmt { align-self: flex-start; gap: 2px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  #app.full #body { padding: 18px 4px; border: 0; border-radius: 0; background: transparent; font-size: 16px; line-height: 1.75; }
+  #app.full #body:focus { box-shadow: none; }
+  #app.full #stat { text-align: center; opacity: .45; }
+  #app.full #settingsPage { grid-column: 2; grid-row: 2; width: 100%; max-width: 680px; box-sizing: border-box; padding: 20px 32px 24px; justify-self: center; }
+  #app.full .row .when { opacity: .45; }
 </style>
 <div id="app">
   <div id="bar" data-tauri-drag-region>
-    <span>
+    <span data-tauri-drag-region>
+      <img id="logo" src="logo.png" width="32" height="32" alt="" data-tauri-drag-region>
       <button class="ib" id="libBtn" title="Library"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <b data-tauri-drag-region>Sigilpad</b>
     </span>
-    <div><button class="ib" id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div><button class="ib" id="modeBtn" title="Expand to a full window"></button><button class="ib" id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><span id="winbtns">
+      <button class="wb" id="winMin" title="Minimise"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button class="wb" id="winMax" title="Maximise or restore"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg></button>
+      <button class="wb close" id="winClose" title="Hide to the tray"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </span></div>
   </div>
 
   <!-- note view: open notes as tabs, then the editor -->
-  <div id="noteView" style="display:contents">
+  <div id="noteView">
     <div id="tabrow">
       <button class="ib add" id="plus" title="New note"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <div id="tabs"></div>
@@ -189,7 +242,7 @@
 
   <!-- library: every note, open or closed -->
   <div class="page" id="library" hidden>
-    <h2>Library <small id="count"></small><button class="ib add" id="libNew" title="New note" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></h2>
+    <h2>Library <small id="count"></small><button class="ib add" id="libNew" title="New note" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New note</span></button></h2>
     <input id="q" type="search" placeholder="Search notes&hellip;" autocomplete="off">
     <div id="rows"></div>
   </div>
@@ -232,6 +285,8 @@
   const ICON_LOCK = '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const ICON_DOWN = '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>';
   const ICON_IMG = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 9"/></svg>';
+  const ICON_EXPAND = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const ICON_COLLAPSE = '<svg viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>';
   const ICON_CHEV = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -269,8 +324,8 @@
     return wrap;
   }
 
-  let store, notes = [], current = null, view = 'note', backView = 'note';
-  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false };
+  let store, notes = [], current = null, view = 'note', backView = 'note', isFull = false;
+  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false, full: false, widgetBox: null };
   let settings = { ...DEFAULTS };
 
   // ---- locked notes: AES-GCM with a key derived from the password; the key lives only in memory ----
@@ -430,12 +485,17 @@
 
   // ---- views: note editor, library, settings ----
   function setView(v) {
-    if (v === 'note' && !(current && current.open)) { const n = openNotes()[0]; if (n) return select(n); v = 'library'; }
+    if (isFull && v === 'library') v = 'note'; // the sidebar already shows it
+    if (v === 'note' && !(current && current.open)) {
+      const n = openNotes()[0] || (isFull ? [...notes].sort((a, b) => b.updated - a.updated)[0] : null);
+      if (n) return select(n);
+      v = 'library';
+    }
     if (v === 'settings' && view !== 'settings') backView = view;
     view = v;
-    noteView.hidden = v !== 'note'; library.hidden = v !== 'library'; settingsPage.hidden = v !== 'settings';
+    noteView.hidden = v !== 'note'; library.hidden = isFull ? false : v !== 'library'; settingsPage.hidden = v !== 'settings';
     libBtn.classList.toggle('on', v === 'library'); gear.classList.toggle('on', v === 'settings');
-    if (v === 'library') renderLibrary();
+    if (v === 'library' || isFull) renderLibrary();
     if (v === 'note') renderTabs();
   }
   libBtn.onclick = () => setView(view === 'library' ? 'note' : 'library');
@@ -543,10 +603,19 @@
     else { current = null; settings.activeId = null; saveSettings(); setView('library'); }
   }
 
-  titleIn.oninput = () => { current.title = titleIn.value; current.updated = Date.now(); persist(); renderTabs(); };
+  let libTimer = null;
+  const scheduleLib = () => { if (!isFull) return; clearTimeout(libTimer); libTimer = setTimeout(renderLibrary, 400); };
+  titleIn.oninput = () => { current.title = titleIn.value; current.updated = Date.now(); persist(); renderTabs(); scheduleLib(); };
 
   // ---- library: every note, pinned first, then most recently edited ----
   q.oninput = () => renderLibrary();
+  // Sidebar headings in the full-size window: pinned notes, then by how recently they were edited.
+  function groupOf(n) {
+    if (n.pinned) return 'Pinned';
+    const day = new Date(); day.setHours(0, 0, 0, 0);
+    const ago = Math.floor((day - new Date(new Date(n.updated).setHours(0, 0, 0, 0))) / 864e5);
+    return ago <= 0 ? 'Today' : ago === 1 ? 'Yesterday' : ago < 7 ? 'This week' : 'Earlier';
+  }
   const emptyState = (text, label, fn) => rows.append(mk('div', { id: 'empty' }, mk('div', { textContent: text }), label ? mk('button', { className: 'btn', type: 'button', textContent: label, onclick: fn }) : ''));
   function renderLibrary() {
     const query = q.value.trim().toLowerCase();
@@ -557,12 +626,19 @@
     rows.replaceChildren();
     if (!notes.length) return emptyState('No notes yet', 'New note', newNote);
     if (!shown.length) return emptyState(`Nothing matches \u201c${q.value.trim()}\u201d`);
-    for (const n of [...shown].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated))) rows.append(libRow(n));
+    let last = '';
+    for (const n of [...shown].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated))) {
+      if (isFull) {
+        const g = groupOf(n);
+        if (g !== last) { rows.append(mk('div', { className: 'grp', textContent: g })); last = g; }
+      }
+      rows.append(libRow(n));
+    }
   }
 
   function libRow(n) {
     const mk = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-    const row = mk('div', { className: 'row' + (n.pinned ? ' pinned' : '') });
+    const row = mk('div', { className: 'row' + (n.pinned ? ' pinned' : '') + (isFull && n === current ? ' active' : '') });
     const meta = mk('div', { className: 'meta' });
     const head = mk('div', { className: 't' });
     head.append(mk('span', { className: 'tt', textContent: labelOf(n) }));
@@ -580,7 +656,7 @@
       chip.onmouseenter = () => { chip.textContent = 'close \u2715'; };
       chip.onmouseleave = () => { chip.textContent = 'open'; };
       chip.onclick = e => { e.stopPropagation(); n.open = false; persist(); renderLibrary(); };
-      row.append(chip);
+      row.append(chip, mk('span', { className: 'dot', title: 'Open in a tab' }));
     }
     row.append(mk('span', { className: 'when', textContent: new Date(n.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }), pin, del);
 
@@ -603,7 +679,7 @@
     if (!current) return;
     current.html = sanitize(body.innerHTML); current.updated = Date.now(); persist();
     const t = tabs.querySelector('.active'); if (t) t.title = t.firstChild.textContent = labelOf(current);
-    scheduleHl(); updateStat(); slashUpdate();
+    scheduleHl(); updateStat(); slashUpdate(); scheduleLib();
   };
   // Paste an image as a picture; anything else goes in as plain text so no foreign markup or styles enter a note.
   body.onpaste = e => {
@@ -925,9 +1001,10 @@
   // ---- window behaviour: always on top, fade, quick-add ----
   const appEl = document.getElementById('app');
   let hover = true, focused = true, raised = false;
-  const paintFade = () => appEl.classList.toggle('faded', !!settings.fade && !hover && !focused);
+  const paintFade = () => appEl.classList.toggle('faded', !!settings.fade && !isFull && !hover && !focused);
   function applyWindow() {
     const w = window.__TAURI__.window.getCurrentWindow();
+    if (isFull) { w.setAlwaysOnTop(false); w.setAlwaysOnBottom(false); return; }
     if (settings.onTop) { w.setAlwaysOnBottom(false); w.setAlwaysOnTop(true); } else { w.setAlwaysOnTop(false); w.setAlwaysOnBottom(true); }
   }
   document.documentElement.addEventListener('mouseenter', () => { hover = true; paintFade(); });
@@ -937,7 +1014,23 @@
   onTopSw.onchange = () => { settings.onTop = onTopSw.checked; saveSettings(); applyWindow(); };
   fadeSw.onchange = () => { settings.fade = fadeSw.checked; saveSettings(); paintFade(); };
   // Ctrl+Alt+N from any app raises the widget (done in Rust) and lands here to start a note; it drops back to the desktop layer on blur.
-  window.__TAURI__.event.listen('quick-add', () => { raised = true; newNote(); });
+  window.__TAURI__.event.listen('quick-add', () => { if (isFull) applyWindow(); else raised = true; newNote(); });
+  // Expand: remember where the widget is, then become a normal maximized window. Collapse: put the widget back exactly there.
+  async function setMode(full, { capture = true } = {}) {
+    const call = window.__TAURI__.core.invoke;
+    if (full && !isFull && capture) settings.widgetBox = await call('get_geometry');
+    isFull = full; settings.full = full; saveSettings();
+    appEl.classList.toggle('full', full);
+    modeBtn.innerHTML = full ? ICON_COLLAPSE : ICON_EXPAND;
+    modeBtn.title = full ? 'Back to the sticky widget' : 'Expand to a full window';
+    const b = settings.widgetBox || { x: 120, y: 120, w: 340, h: 520 };
+    await call('set_mode', { full, onTop: !!settings.onTop, x: b.x, y: b.y, w: b.w, h: b.h });
+    paintFade(); setView(view); updateTabs();
+  }
+  modeBtn.onclick = () => setMode(!isFull);
+  const winCall = name => () => window.__TAURI__.core.invoke(name);
+  winMin.onclick = winCall('win_minimize'); winMax.onclick = winCall('win_toggle_max'); winClose.onclick = winCall('win_hide');
+  document.getElementById('bar').addEventListener('dblclick', e => { if (isFull && !e.target.closest('button')) winCall('win_toggle_max')(); });
   document.addEventListener('keydown', e => {
     if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); setView('library'); q.focus(); q.select(); }
     if (e.key === 'Escape' && !pop.hidden) closePop();
@@ -1028,6 +1121,7 @@
       customDir = (await ptr.get('dir')) || null;
       store = await Store.load(await fileIn(customDir), { autoSave: 300 });
       await loadAll();
+      if (settings.full) await setMode(true, { capture: false }); else modeBtn.innerHTML = ICON_EXPAND;
       await showLocation();
       checkReminders();
       window.__TAURI__.core.invoke('hotkey_ok').then(ok => {

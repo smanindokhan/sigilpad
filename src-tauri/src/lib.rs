@@ -1,7 +1,7 @@
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    AppHandle, Emitter, Manager, WindowEvent,
+    AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, PhysicalSize, WindowEvent,
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
@@ -38,6 +38,81 @@ fn save_text(path: String, contents: String) -> Result<(), String> {
     std::fs::write(path, contents).map_err(|e| e.to_string())
 }
 
+#[derive(serde::Serialize)]
+struct Geo {
+    x: i32,
+    y: i32,
+    w: u32,
+    h: u32,
+}
+
+// Where the sticky widget sits right now, so it can be put back after the big window.
+#[tauri::command]
+fn get_geometry(app: AppHandle) -> Result<Geo, String> {
+    let win = app.get_webview_window("main").ok_or("no window")?;
+    let p = win.outer_position().map_err(|e| e.to_string())?;
+    let s = win.inner_size().map_err(|e| e.to_string())?;
+    Ok(Geo { x: p.x, y: p.y, w: s.width, h: s.height })
+}
+
+// Window buttons for the full-size window, which draws its own title bar.
+#[tauri::command]
+fn win_minimize(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.minimize();
+    }
+}
+
+#[tauri::command]
+fn win_toggle_max(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        if w.is_maximized().unwrap_or(false) {
+            let _ = w.unmaximize();
+        } else {
+            let _ = w.maximize();
+        }
+    }
+}
+
+#[tauri::command]
+fn win_hide(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+}
+
+// Switches between the sticky widget (small, frameless, on the desktop layer) and a normal maximized window.
+#[tauri::command]
+fn set_mode(app: AppHandle, full: bool, on_top: bool, x: i32, y: i32, w: u32, h: u32) -> Result<(), String> {
+    let win = app.get_webview_window("main").ok_or("no window")?;
+    let e = |e: tauri::Error| e.to_string();
+    if full {
+        win.set_always_on_bottom(false).map_err(e)?;
+        win.set_always_on_top(false).map_err(e)?;
+        win.set_skip_taskbar(false).map_err(e)?;
+        win.set_min_size(Some(LogicalSize::new(640.0, 420.0))).map_err(e)?;
+        // Give "restore" a sensible window to return to, not the tiny widget size.
+        win.set_size(LogicalSize::new(1180.0, 760.0)).map_err(e)?;
+        win.center().map_err(e)?;
+        win.maximize().map_err(e)?;
+    } else {
+        win.unmaximize().map_err(e)?;
+        win.set_decorations(false).map_err(e)?;
+        win.set_skip_taskbar(true).map_err(e)?;
+        win.set_min_size(Some(LogicalSize::new(320.0, 400.0))).map_err(e)?;
+        win.set_size(PhysicalSize::new(w, h)).map_err(e)?;
+        win.set_position(PhysicalPosition::new(x, y)).map_err(e)?;
+        if on_top {
+            win.set_always_on_bottom(false).map_err(e)?;
+            win.set_always_on_top(true).map_err(e)?;
+        } else {
+            win.set_always_on_top(false).map_err(e)?;
+            win.set_always_on_bottom(true).map_err(e)?;
+        }
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -50,7 +125,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(HotkeyOk(AtomicBool::new(false)))
-        .invoke_handler(tauri::generate_handler![hotkey_ok, save_text])
+        .invoke_handler(tauri::generate_handler![hotkey_ok, save_text, get_geometry, set_mode, win_minimize, win_toggle_max, win_hide])
         .setup(|app| {
             // First run of an installed (release) build switches "Launch at login" on. The marker file stops it
             // from turning itself back on after you untick it in the tray. Debug builds never register themselves.
