@@ -159,7 +159,7 @@
 
   #noteView { display: contents; }
   /* ---- full-size window: its own title bar, a grouped sidebar and a centred page ---- */
-  #logo, #winbtns { display: none; }
+  #logo, #bar #winbtns { display: none; }
   #libNew .lbl, .row .dot, .grp { display: none; }
   #app.full {
     border-radius: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr);
@@ -172,7 +172,7 @@
   #app.full #bar > span { gap: 10px; }
   #app.full #logo { display: block; }
   #app.full #bar b { font: 600 16px Georgia, 'Palatino Linotype', serif; letter-spacing: .08em; opacity: .95; margin: 0; }
-  #app.full #winbtns { display: flex; gap: 0; margin-left: 10px; }
+  #app.full #bar #winbtns { display: flex; gap: 0; margin-left: 10px; }
   .wb { width: 46px; height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; opacity: .7; padding: 0; }
   .wb:hover { background: var(--hover); opacity: 1; }
   .wb.close:hover { background: #e5484d; color: #fff; }
@@ -204,12 +204,82 @@
   #app.full #stat { text-align: center; opacity: .45; }
   #app.full #settingsPage { grid-column: 2; grid-row: 2; width: 100%; max-width: 680px; box-sizing: border-box; padding: 20px 32px 24px; justify-self: center; }
   #app.full .row .when { opacity: .45; }
+  #app.full .row:hover .when { opacity: 0; }
+  #app.full #count { display: none; } /* the "All" chip already shows the total */
+  #app.full #library h2 { gap: 8px; white-space: nowrap; }
+  .dd-btn, #libNew { white-space: nowrap; }
+
+  /* ---- library rows: title on the left, a small column on the right, so the title keeps its room ---- */
+  .row .side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; align-self: stretch; gap: 6px; position: relative; min-width: 52px; flex: none; }
+  .row .acts { position: absolute; right: -4px; bottom: -4px; display: flex; opacity: 0; }
+  .row:hover .acts { opacity: 1; } .row:hover .when { opacity: 0; }
+  .row .pinb, .row .delb { opacity: .7; }
+  .row .t .pn { display: inline-flex; color: var(--accent); } .row .t .pn svg { width: 12px; height: 12px; }
+  .row .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .row.dragging { opacity: .4; }
+  .row.over-t { box-shadow: 0 -2px 0 var(--accent); } .row.over-b { box-shadow: 0 2px 0 var(--accent); }
+  .dd-btn { text-transform: none; letter-spacing: normal; font-weight: 400; }
+
+  /* ---- tags and folders ---- */
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
+  .tag svg { width: 11px; height: 11px; }
+  button.tag { opacity: .75; } button.tag.on { opacity: 1; box-shadow: inset 0 0 0 1px var(--accent); }
+  #tagstrip { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
+  #tagstrip .tag { flex: none; }
+  #fstrip { display: flex; gap: 4px; overflow-x: auto; flex: none; scrollbar-width: none; padding-bottom: 2px; }
+  .fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; opacity: .75; }
+  .fchip small { opacity: .55; }
+  .fchip.on { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .fchip.drop { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+  .fchip.add { padding: 3px 7px; } .fchip.add svg { width: 12px; height: 12px; }
+  .fchip .fx { display: none; width: 14px; height: 14px; align-items: center; justify-content: center; } .fchip:hover .fx { display: inline-flex; } .fchip .fx svg { width: 10px; height: 10px; }
+  .fchip input, .taginput { border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; min-width: 70px; width: 90px; }
+  #tagbar[hidden] { display: none; }
+  #tagbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 22px; }
+  #tagbar .tx { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; padding: 0; opacity: .6; } #tagbar .tx svg { width: 10px; height: 10px; }
+  #body.dropping { outline: 2px dashed var(--accent); outline-offset: -4px; }
+
+  /* ---- board ---- */
+  #canvas { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background-image: radial-gradient(color-mix(in srgb, var(--fg) 18%, transparent) 1px, transparent 1px); background-size: 20px 20px; }
+  #plane { position: relative; }
+  .card { position: absolute; width: 210px; height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: rgb(var(--bg)); box-shadow: 0 2px 8px rgba(0,0,0,.18); cursor: grab; touch-action: none; user-select: none; }
+  .card.grab { cursor: grabbing; box-shadow: 0 10px 24px rgba(0,0,0,.38); z-index: 5; }
+  .card.pinned { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .card .ct { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .cs { flex: 1; font-size: 12px; opacity: .7; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; white-space: pre-wrap; }
+  .card .ctags { display: flex; gap: 4px; overflow: hidden; }
+  .card .cm { font-size: 11px; opacity: .5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app.full #board { grid-column: 2; grid-row: 2; padding: 14px 24px 18px; }
+
+  .row .acts { background: rgb(var(--bg)); border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  .ctx { position: fixed; z-index: 60; min-width: 190px; width: auto; max-height: 70vh; }
+  .ctx .danger { color: #ff7b72; }
+  .ctx .ctx-t { padding: 4px 12px 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+  .ctx .ctx-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 8px; }
+  .ctx .ctx-tags button.tag { cursor: pointer; opacity: .9; }
+  .ctx input { box-sizing: border-box; width: calc(100% - 16px); margin: 4px 8px 6px; min-height: 30px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; outline: 0; }
+  .ctx input:focus { border-color: var(--accent); }
+
+  /* ---- calmer dropdown buttons: no filled box, just a hairline that wakes up on hover ---- */
+  html, body { overflow: hidden; }
+  .dd-btn { background: transparent; border-color: color-mix(in srgb, var(--fg) 16%, transparent); padding: 4px 8px 4px 11px; gap: 4px; font-size: 12.5px; opacity: .85; }
+  .dd-btn:hover { background: var(--hover); opacity: 1; }
+  .dd-btn svg { width: 13px; height: 13px; opacity: .6; }
+  #fmt .dd-btn, #library h2 .dd-btn { border-color: transparent; }
+  #fmt .dd-btn:hover, #library h2 .dd-btn:hover { border-color: var(--line); }
+  #fmt .dd-btn { padding-left: 8px; }
+
+  /* ---- row actions take the place of the tag and date while the row is hovered, so nothing overlaps ---- */
+  .row { position: relative; }
+  .row .acts { top: 50%; bottom: auto; right: 8px; transform: translateY(-50%); padding: 2px; }
+  .row:hover .chip, .row:hover .dot, .row:hover .when { visibility: hidden; }
 </style>
 <div id="app">
   <div id="bar" data-tauri-drag-region>
     <span data-tauri-drag-region>
       <img id="logo" src="logo.png" width="32" height="32" alt="" data-tauri-drag-region>
       <button class="ib" id="libBtn" title="Library"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="ib" id="boardBtn" title="Board"></button>
       <b data-tauri-drag-region>Sigilpad</b>
     </span>
     <div><button class="ib" id="modeBtn" title="Expand to a full window"></button><button class="ib" id="gear" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><span id="winbtns">
@@ -228,11 +298,14 @@
     <div class="page" id="pane">
       <div id="top">
         <input id="titleIn" placeholder="Title (optional)" autocomplete="off">
-        <button class="ib" id="remBtn" title="Set a reminder"></button>
-        <button class="ib" id="lockBtn" title="Lock this note with a password"></button>
-        <button class="ib" id="expBtn" title="Export this note as Markdown"></button>
+        <button class="ib" id="noteMoreBtn" title="Folder, tags, reminder, lock, export"></button>
+        <button class="ib" id="folderBtn" title="Move to a folder" hidden></button>
+        <button class="ib" id="remBtn" title="Set a reminder" hidden></button>
+        <button class="ib" id="lockBtn" title="Lock this note with a password" hidden></button>
+        <button class="ib" id="expBtn" title="Export this note as Markdown" hidden></button>
         <div class="pop" id="pop" hidden></div>
       </div>
+      <div id="tagbar"></div>
       <div id="fmt"></div>
       <div id="body" contenteditable="true" data-ph="Dump anything here&hellip; (type / for a menu)"></div>
       <div id="lockPanel" hidden></div>
@@ -242,9 +315,17 @@
 
   <!-- library: every note, open or closed -->
   <div class="page" id="library" hidden>
-    <h2>Library <small id="count"></small><button class="ib add" id="libNew" title="New note" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New note</span></button></h2>
+    <h2>Library <small id="count"></small><span id="sortHost"></span><button class="ib add" id="libNew" title="New note"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New note</span></button></h2>
     <input id="q" type="search" placeholder="Search notes&hellip;" autocomplete="off">
+    <div id="fstrip"></div>
+    <div id="tagstrip"></div>
     <div id="rows"></div>
+  </div>
+
+  <!-- board: every note as a card you can drag around -->
+  <div class="page" id="board" hidden>
+    <h2>Board <small id="bcount"></small><button class="btn" id="tidy" type="button" style="margin-left:auto" title="Line the cards up in columns by folder">Tidy up</button></h2>
+    <div id="canvas"><div id="plane"></div></div>
   </div>
 
   <!-- settings: its own page -->
@@ -287,6 +368,10 @@
   const ICON_IMG = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 9"/></svg>';
   const ICON_EXPAND = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
   const ICON_COLLAPSE = '<svg viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M3 21l7-7"/></svg>';
+  const ICON_FOLDER = '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  const ICON_BOARD = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  const ICON_MORE = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>';
+  const ICON_PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
   const ICON_CHEV = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
   const mk = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -325,7 +410,7 @@
   }
 
   let store, notes = [], current = null, view = 'note', backView = 'note', isFull = false;
-  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false, full: false, widgetBox: null };
+  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false, full: false, widgetBox: null, sort: 'recent', folders: [], folderFilter: 'all' };
   let settings = { ...DEFAULTS };
 
   // ---- locked notes: AES-GCM with a key derived from the password; the key lives only in memory ----
@@ -493,12 +578,14 @@
     }
     if (v === 'settings' && view !== 'settings') backView = view;
     view = v;
-    noteView.hidden = v !== 'note'; library.hidden = isFull ? false : v !== 'library'; settingsPage.hidden = v !== 'settings';
-    libBtn.classList.toggle('on', v === 'library'); gear.classList.toggle('on', v === 'settings');
+    noteView.hidden = v !== 'note'; board.hidden = v !== 'board'; library.hidden = isFull ? false : v !== 'library'; settingsPage.hidden = v !== 'settings';
+    libBtn.classList.toggle('on', v === 'library'); gear.classList.toggle('on', v === 'settings'); boardBtn.classList.toggle('on', v === 'board');
     if (v === 'library' || isFull) renderLibrary();
+    if (v === 'board') renderBoard();
     if (v === 'note') renderTabs();
   }
   libBtn.onclick = () => setView(view === 'library' ? 'note' : 'library');
+  boardBtn.onclick = () => setView(view === 'board' ? 'note' : 'board');
   gear.onclick = () => setView(view === 'settings' ? backView : 'settings');
   backBtn.onclick = () => setView(backView);
 
@@ -578,17 +665,18 @@
   function select(n) {
     current = n; n.open = true; settings.activeId = n.id; saveSettings(); persist();
     clearTimeout(hlTimer); closePop(); slashClose();
-    titleIn.value = n.title;
+    titleIn.value = n.title; tagOpen = false;
     const sealed = !!n.sealed;
     fmt.hidden = body.hidden = stat.hidden = sealed; lockPanel.hidden = !sealed;
     if (sealed) showLockPanel(n);
     else { body.innerHTML = sanitize(n.html); highlightAll(); }
-    paintTopButtons(); updateStat();
+    paintTopButtons(); updateStat(); renderTagBar();
     setView('note');
   }
 
   function newNote() {
-    const n = { id: crypto.randomUUID(), title: '', html: '', pinned: false, open: true, updated: Date.now() };
+    const n = { id: crypto.randomUUID(), title: '', html: '', pinned: false, open: true, updated: Date.now(), tags: [], pos: null,
+                folder: settings.folderFilter === 'all' || settings.folderFilter === 'none' ? null : settings.folderFilter };
     notes.push(n); select(n); body.focus();
   }
   plus.onclick = libNew.onclick = newNote;
@@ -617,18 +705,215 @@
     return ago <= 0 ? 'Today' : ago === 1 ? 'Yesterday' : ago < 7 ? 'This week' : 'Earlier';
   }
   const emptyState = (text, label, fn) => rows.append(mk('div', { id: 'empty' }, mk('div', { textContent: text }), label ? mk('button', { className: 'btn', type: 'button', textContent: label, onclick: fn }) : ''));
-  function renderLibrary() {
+
+  // ---- tags, folders and the filters built from them ----
+  const tagHue = t => Math.abs([...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 360;
+  const tagStyle = t => `background:hsl(${tagHue(t)} 55% 55% / .22);border-color:hsl(${tagHue(t)} 55% 55% / .55)`;
+  const tagPill = t => { const e = mk('span', { className: 'tag', textContent: '#' + t }); e.style.cssText = tagStyle(t); return e; };
+  const allTags = () => { const m = new Map(); for (const n of notes) for (const t of n.tags) m.set(t, (m.get(t) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+  const folderName = id => settings.folders.find(f => f.id === id)?.name;
+  const tagFilter = new Set(); // lives only while the app runs
+  function inScope(n) {
+    const f = settings.folderFilter;
+    if (f === 'none' && n.folder) return false;
+    if (f !== 'all' && f !== 'none' && n.folder !== f) return false;
+    for (const t of tagFilter) if (!n.tags.includes(t)) return false;
+    return true;
+  }
+  function visibleNotes() {
     const query = q.value.trim().toLowerCase();
-    // A locked note is only searched by its title until it has been unlocked.
-    const match = n => !query || labelOf(n).toLowerCase().includes(query) || (!n.sealed && plain(n.html).toLowerCase().includes(query));
-    const shown = notes.filter(match);
-    count.textContent = notes.length ? (query ? `${shown.length} of ${notes.length}` : `${notes.length} note${notes.length === 1 ? '' : 's'}`) : '';
+    // A locked note is only searched by its title and tags until it has been unlocked.
+    const match = n => !query || labelOf(n).toLowerCase().includes(query) || n.tags.some(t => t.includes(query.replace(/^#/, ''))) || (!n.sealed && plain(n.html).toLowerCase().includes(query));
+    return notes.filter(n => inScope(n) && match(n));
+  }
+  const SORTS = [['recent', 'Recent'], ['title', 'Title A\u2013Z'], ['due', 'Reminder'], ['manual', 'My order']];
+  function sorted(list) {
+    const by = {
+      recent: (a, b) => b.updated - a.updated,
+      title: (a, b) => labelOf(a).localeCompare(labelOf(b), undefined, { sensitivity: 'base' }),
+      due: (a, b) => (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity) || b.updated - a.updated,
+      manual: (a, b) => notes.indexOf(a) - notes.indexOf(b),
+    }[settings.sort] || ((a, b) => b.updated - a.updated);
+    return [...list].sort((a, b) => (b.pinned - a.pinned) || by(a, b));
+  }
+  const sortDd = dropdown(SORTS.map(([value, label]) => ({ value, label })), v => { settings.sort = v; sortDd.setValue(v); saveSettings(); renderLibrary(); });
+  sortDd.classList.add('right'); sortDd.title = 'Sort notes'; sortDd.style.marginLeft = 'auto';
+  sortHost.replaceWith(sortDd);
+  const touch = () => { current.updated = Date.now(); persist(); if (isFull) renderLibrary(); };
+  const refreshLists = () => { renderLibrary(); if (view === 'board') renderBoard(); };
+  function clearFilters() { q.value = ''; tagFilter.clear(); settings.folderFilter = 'all'; saveSettings(); refreshLists(); }
+
+  function renderFolders() {
+    fstrip.replaceChildren();
+    const chip = (id, label, count) => {
+      const c = mk('button', { className: 'fchip' + (settings.folderFilter === id ? ' on' : ''), type: 'button', title: label });
+      c.dataset.f = id; c.append(mk('span', { textContent: label }), mk('small', { textContent: count }));
+      c.onclick = () => { settings.folderFilter = id; saveSettings(); refreshLists(); };
+      return c;
+    };
+    fstrip.append(chip('all', 'All', notes.length));
+    if (settings.folders.length) fstrip.append(chip('none', 'Unfiled', notes.filter(n => !n.folder).length));
+    for (const f of settings.folders) {
+      const c = chip(f.id, f.name, notes.filter(n => n.folder === f.id).length);
+      c.title = f.name + ' (double-click to rename)';
+      c.ondblclick = () => inlineName(c.firstChild, f.name, name => { f.name = name; saveSettings(); refreshLists(); });
+      c.append(mk('span', { className: 'fx', innerHTML: ICON_X, title: 'Delete folder (its notes stay, unfiled)', onclick: e => { e.stopPropagation(); removeFolder(f); } }));
+      fstrip.append(c);
+    }
+    const add = mk('button', { className: 'fchip add', type: 'button', title: 'New folder', innerHTML: ICON_PLUS });
+    add.onclick = () => inlineName(add, '', name => { const f = { id: crypto.randomUUID(), name }; settings.folders.push(f); settings.folderFilter = f.id; saveSettings(); refreshLists(); });
+    fstrip.append(add);
+  }
+  // Swap an element for a small text box; Enter keeps the name, Esc or clicking away cancels.
+  function inlineName(el, value, done) {
+    const inp = mk('input', { value, placeholder: 'Folder name', maxLength: 30 });
+    el.replaceWith(inp); inp.focus(); inp.select();
+    let finished = false;
+    const end = ok => { if (finished) return; finished = true; if (ok && inp.value.trim()) done(inp.value.trim()); else renderFolders(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
+    inp.onblur = () => end(false);
+  }
+  function removeFolder(f) {
+    const moved = notes.filter(n => n.folder === f.id), at = settings.folders.indexOf(f);
+    moved.forEach(n => { n.folder = null; });
+    settings.folders.splice(at, 1);
+    if (settings.folderFilter === f.id) settings.folderFilter = 'all';
+    saveSettings(); persist(); refreshLists();
+    toastMsg(`Deleted folder \u201c${f.name}\u201d`, 'Undo', () => { settings.folders.splice(at, 0, f); moved.forEach(n => { n.folder = f.id; }); saveSettings(); persist(); refreshLists(); });
+  }
+  function renderTagStrip() {
+    tagstrip.replaceChildren();
+    const tags = allTags(); tagstrip.hidden = !tags.length;
+    for (const [t, c] of tags) {
+      const e = mk('button', { className: 'tag' + (tagFilter.has(t) ? ' on' : ''), type: 'button', textContent: '#' + t, title: `${c} note${c === 1 ? '' : 's'}` });
+      e.style.cssText = tagStyle(t);
+      e.onclick = () => { if (tagFilter.has(t)) tagFilter.delete(t); else tagFilter.add(t); refreshLists(); };
+      tagstrip.append(e);
+    }
+  }
+  // The tag bar under the title of the open note.
+  let tagOpen = false;
+  function renderTagBar() {
+    tagbar.replaceChildren();
+    tagbar.hidden = !current || !(current.tags.length || tagOpen);
+    if (tagbar.hidden) return;
+    const focusInput = () => tagbar.querySelector('input').focus();
+    for (const t of current.tags) {
+      const p = tagPill(t);
+      p.append(mk('button', { className: 'tx', type: 'button', innerHTML: ICON_X, title: 'Remove tag', onclick: () => { current.tags = current.tags.filter(v => v !== t); touch(); renderTagBar(); } }));
+      tagbar.append(p);
+    }
+    const inp = mk('input', { className: 'taginput', placeholder: current.tags.length ? '+ tag' : '+ add a tag', maxLength: 24 });
+    inp.onkeydown = e => {
+      if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+        e.preventDefault();
+        const t = inp.value.trim().toLowerCase().replace(/^#/, '').replace(/[\s,]+/g, '-');
+        if (t && !current.tags.includes(t)) { current.tags.push(t); touch(); renderTagBar(); focusInput(); } else inp.value = '';
+      } else if (e.key === 'Backspace' && !inp.value && current.tags.length) { current.tags.pop(); touch(); renderTagBar(); focusInput(); }
+    };
+    inp.onblur = () => { if (!inp.value.trim() && !current.tags.length) { tagOpen = false; renderTagBar(); } };
+    tagbar.append(inp);
+  }
+  folderBtn.onclick = () => {
+    if (!current) return;
+    if (!pop.hidden && pop.dataset.for === 'folder') return closePop();
+    const set = id => { current.folder = id; touch(); paintTopButtons(); closePop(); refreshLists(); };
+    const item = (id, label) => mk('button', { className: 'dd-item' + (current.folder === id ? ' sel' : ''), type: 'button', textContent: label, onclick: () => set(id) });
+    const nf = mk('input', { type: 'text', placeholder: 'New folder\u2026', maxLength: 30 });
+    nf.onkeydown = e => { if (e.key === 'Enter' && nf.value.trim()) { const f = { id: crypto.randomUUID(), name: nf.value.trim() }; settings.folders.push(f); saveSettings(); set(f.id); } };
+    openPop('folder', mk('div', { className: 'pop-t', textContent: 'Move to folder' }), item(null, 'No folder'), ...settings.folders.map(f => item(f.id, f.name)), nf);
+  };
+
+  // The "..." menu in the editor header: folder, tags, reminder, lock, export.
+  noteMoreBtn.innerHTML = ICON_MORE;
+  noteMoreBtn.onclick = () => {
+    if (!current) return;
+    if (!ctx.hidden) return closeCtx();
+    closePop();
+    const r = noteMoreBtn.getBoundingClientRect();
+    const go = btn => () => { closeCtx(); btn.onclick(); };
+    showCtx(r.right - 190, r.bottom + 4, [
+      ctxItem(current.folder ? 'Folder: ' + (folderName(current.folder) || '') : 'Move to folder…', go(folderBtn)),
+      ctxItem(current.tags.length ? 'Add a tag' : 'Add tags', () => { closeCtx(); tagOpen = true; renderTagBar(); tagbar.querySelector('input')?.focus(); }),
+      ctxItem(current.dueAt ? 'Reminder: ' + fmtDue(current.dueAt) : 'Set a reminder…', go(remBtn)),
+      ctxItem(current.lock ? 'Lock options…' : 'Lock with password…', go(lockBtn)),
+      ctxItem('Export as Markdown', go(expBtn)),
+    ]);
+  };
+
+  // Deleting is immediate; a toast offers to put the note back.
+  function deleteNote(n) {
+    const idx = notes.indexOf(n);
+    notes.splice(idx, 1);
+    if (current === n) { current = null; settings.activeId = null; saveSettings(); }
+    persist(); refreshLists();
+    toastMsg(`Deleted \u201c${labelOf(n)}\u201d`, 'Undo', () => { notes.splice(Math.min(idx, notes.length), 0, n); n.open = false; persist(); refreshLists(); });
+  }
+
+  // ---- the note menu: right-click a note in the list or on the board, or use the "..." button on a row ----
+  const ctx = mk('div', { className: 'dd-list ctx', hidden: true });
+  document.getElementById('app').append(ctx);
+  const ctxAway = e => { if (!ctx.contains(e.target) && !e.target.closest('#noteMoreBtn')) closeCtx(); };
+  const closeCtx = () => { ctx.hidden = true; document.removeEventListener('pointerdown', ctxAway, true); };
+  function showCtx(x, y, nodes) {
+    ctx.replaceChildren(...nodes); ctx.hidden = false;
+    ctx.style.left = Math.max(6, Math.min(x, innerWidth - ctx.offsetWidth - 6)) + 'px';
+    ctx.style.top = Math.max(6, Math.min(y, innerHeight - ctx.offsetHeight - 6)) + 'px';
+    setTimeout(() => document.addEventListener('pointerdown', ctxAway, true));
+  }
+  const ctxItem = (label, fn, cls = '') => mk('button', { className: 'dd-item ' + cls, type: 'button', textContent: label, onclick: fn });
+  function noteMenu(n, x, y) {
+    // after a change: refresh the lists, and the editor's folder and tag controls if this note is the open one
+    const changed = () => { persist(); refreshLists(); if (current === n) { paintTopButtons(); renderTagBar(); } };
+    const main = () => showCtx(x, y, [
+      ctxItem('Open', () => { closeCtx(); select(n); }),
+      ctxItem(n.pinned ? 'Unpin' : 'Pin to top', () => { n.pinned = !n.pinned; closeCtx(); changed(); }),
+      ctxItem('Move to folder\u2026', folderStep),
+      ctxItem('Tags\u2026', tagStep),
+      ctxItem(n.open ? 'Close tab' : 'Open in a tab', () => { closeCtx(); if (n.open) closeNote(n); else { n.open = true; changed(); } }),
+      ctxItem('Delete', () => { closeCtx(); deleteNote(n); }, 'danger'),
+    ]);
+    const folderStep = () => {
+      const pick = id => { n.folder = id; closeCtx(); changed(); };
+      const mark = id => (n.folder === id ? ' sel' : '');
+      const nf = mk('input', { type: 'text', placeholder: 'New folder\u2026', maxLength: 30 });
+      nf.onkeydown = e => {
+        if (e.key === 'Enter' && nf.value.trim()) { const f = { id: crypto.randomUUID(), name: nf.value.trim() }; settings.folders.push(f); saveSettings(); pick(f.id); }
+        if (e.key === 'Escape') closeCtx();
+      };
+      showCtx(x, y, [mk('div', { className: 'ctx-t', textContent: 'Move to folder' }),
+        ctxItem('No folder', () => pick(null), mark(null)), ...settings.folders.map(f => ctxItem(f.name, () => pick(f.id), mark(f.id))), nf]);
+      nf.focus();
+    };
+    const tagStep = () => {
+      const inp = mk('input', { type: 'text', placeholder: 'Add a tag, press Enter', maxLength: 24 });
+      inp.onkeydown = e => {
+        if (e.key === 'Escape') { closeCtx(); return; }
+        if (e.key !== 'Enter' || !inp.value.trim()) return;
+        const t = inp.value.trim().toLowerCase().replace(/^#/, '').replace(/[\s,]+/g, '-');
+        if (t && !n.tags.includes(t)) { n.tags.push(t); n.updated = Date.now(); changed(); }
+        tagStep();
+      };
+      const have = mk('div', { className: 'ctx-tags' });
+      for (const t of n.tags) { const b = mk('button', { className: 'tag', type: 'button', textContent: '#' + t + ' \u2715', title: 'Remove this tag' }); b.style.cssText = tagStyle(t); b.onclick = () => { n.tags = n.tags.filter(v => v !== t); changed(); tagStep(); }; have.append(b); }
+      showCtx(x, y, [mk('div', { className: 'ctx-t', textContent: 'Tags' }), n.tags.length ? have : mk('div', { className: 'hint', style: 'padding:2px 12px', textContent: 'No tags yet.' }), inp, ctxItem('Done', closeCtx)]);
+      inp.focus();
+    };
+    main();
+  }
+
+  // ---- library list ----
+  function renderLibrary() {
+    renderFolders(); renderTagStrip();
+    const shown = sorted(visibleNotes());
+    const filtered = settings.folderFilter !== 'all' || tagFilter.size || q.value.trim();
+    count.textContent = notes.length ? (filtered ? `${shown.length} of ${notes.length}` : `${notes.length} note${notes.length === 1 ? '' : 's'}`) : '';
     rows.replaceChildren();
     if (!notes.length) return emptyState('No notes yet', 'New note', newNote);
-    if (!shown.length) return emptyState(`Nothing matches \u201c${q.value.trim()}\u201d`);
+    if (!shown.length) return emptyState('Nothing matches these filters', 'Clear filters', clearFilters);
     let last = '';
-    for (const n of [...shown].sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated))) {
-      if (isFull) {
+    for (const n of shown) {
+      if (isFull && settings.sort === 'recent') {
         const g = groupOf(n);
         if (g !== last) { rows.append(mk('div', { className: 'grp', textContent: g })); last = g; }
       }
@@ -637,42 +922,163 @@
   }
 
   function libRow(n) {
-    const mk = (tag, props = {}) => Object.assign(document.createElement(tag), props);
     const row = mk('div', { className: 'row' + (n.pinned ? ' pinned' : '') + (isFull && n === current ? ' active' : '') });
+    row.dataset.id = n.id;
     const meta = mk('div', { className: 'meta' });
     const head = mk('div', { className: 't' });
+    if (n.pinned) head.append(mk('span', { className: 'pn', innerHTML: ICON_PIN, title: 'Pinned' }));
     head.append(mk('span', { className: 'tt', textContent: labelOf(n) }));
     if (n.lock) head.append(mk('span', { className: 'lk', innerHTML: ICON_LOCK, title: 'Locked' }));
     meta.append(head);
     const sub = n.title ? lines(n)[0] : lines(n)[1];
     if (sub) meta.append(mk('div', { className: 's', textContent: sub }));
     if (n.dueAt) meta.append(mk('div', { className: 'due' + (n.dueAt <= Date.now() ? ' over' : ''), innerHTML: ICON_BELL + fmtDue(n.dueAt).replace(/[<>&]/g, '') }));
+    const where = n.folder && settings.folderFilter === 'all' ? folderName(n.folder) : '';
+    if (where || n.tags.length) {
+      const tg = mk('div', { className: 'tags' });
+      if (where) { const f = mk('span', { className: 'tag', innerHTML: ICON_FOLDER }); f.append(where); tg.append(f); }
+      n.tags.slice(0, 3).forEach(t => tg.append(tagPill(t)));
+      if (n.tags.length > 3) tg.append(mk('span', { className: 'tag', textContent: '+' + (n.tags.length - 3) }));
+      meta.append(tg);
+    }
+
     const pin = mk('button', { className: 'ib pinb', innerHTML: ICON_PIN, title: n.pinned ? 'Unpin' : 'Pin to top' });
     const del = mk('button', { className: 'ib delb', innerHTML: ICON_TRASH, title: 'Delete note' });
-    row.append(meta);
-    if (n.open) {
-      // The "open" tag doubles as a close button; the note stays in the library.
-      const chip = mk('button', { className: 'chip', type: 'button', textContent: 'open', title: 'Close note (it stays in the library)' });
-      chip.onmouseenter = () => { chip.textContent = 'close \u2715'; };
-      chip.onmouseleave = () => { chip.textContent = 'open'; };
-      chip.onclick = e => { e.stopPropagation(); n.open = false; persist(); renderLibrary(); };
-      row.append(chip, mk('span', { className: 'dot', title: 'Open in a tab' }));
-    }
-    row.append(mk('span', { className: 'when', textContent: new Date(n.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }), pin, del);
+    const more = mk('button', { className: 'ib', innerHTML: ICON_MORE, title: 'Folder, tags and more' });
+    // For an open note: take it off the tab bar. The note itself stays in the library.
+    const shut = n.open ? mk('button', { className: 'ib', innerHTML: ICON_X, title: 'Close tab (the note stays in the library)' }) : null;
+    if (shut) shut.onclick = e => { e.stopPropagation(); n.open = false; persist(); renderLibrary(); };
+    const side = mk('div', { className: 'side' });
+    if (n.open) side.append(mk('span', { className: 'chip', textContent: 'open', title: 'Open in a tab' }), mk('span', { className: 'dot', title: 'Open in a tab' }));
+    else side.append(mk('span'));
+    side.append(mk('span', { className: 'when', textContent: new Date(n.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }));
+    row.append(meta, side, mk('div', { className: 'acts' }, ...[more, pin, shut, del].filter(Boolean)));
 
-    row.onclick = () => select(n);
+    row.onpointerdown = e => { if (!e.target.closest('button')) rowPointer(e, row, n); };
     pin.onclick = e => { e.stopPropagation(); n.pinned = !n.pinned; persist(); renderLibrary(); };
-    // Deleting is immediate; a toast offers to put the note back.
-    del.onclick = e => {
-      e.stopPropagation();
-      const idx = notes.indexOf(n);
-      notes.splice(idx, 1);
-      if (current === n) { current = null; settings.activeId = null; saveSettings(); }
-      persist(); renderLibrary();
-      toastMsg(`Deleted \u201c${labelOf(n)}\u201d`, 'Undo', () => { notes.splice(Math.min(idx, notes.length), 0, n); n.open = false; persist(); renderLibrary(); });
-    };
+    del.onclick = e => { e.stopPropagation(); deleteNote(n); };
+    more.onclick = e => { e.stopPropagation(); const r = more.getBoundingClientRect(); noteMenu(n, r.left, r.bottom + 4); };
+    row.oncontextmenu = e => { e.preventDefault(); noteMenu(n, e.clientX, e.clientY); };
     return row;
   }
+
+  // Press and move a row to reorder the list (switches to "My order") or drop it on a folder chip; a plain click opens the note.
+  function rowPointer(e, row, n) {
+    if (e.button !== 0) return;
+    const y0 = e.clientY;
+    let dragging = false, target = null, after = false, folderChip = null;
+    row.setPointerCapture(e.pointerId);
+    const clear = () => { document.querySelectorAll('.row.over-t, .row.over-b').forEach(r => r.classList.remove('over-t', 'over-b')); document.querySelectorAll('.fchip.drop').forEach(c => c.classList.remove('drop')); };
+    row.onpointermove = ev => {
+      if (!dragging && Math.abs(ev.clientY - y0) > 6) { dragging = true; row.classList.add('dragging'); }
+      if (!dragging) return;
+      clear();
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      const chip = hit?.closest('.fchip');
+      folderChip = chip && chip.dataset.f && chip.dataset.f !== 'all' ? chip : null;
+      if (folderChip) { folderChip.classList.add('drop'); target = null; return; }
+      const r = hit?.closest('.row');
+      target = r && r !== row ? r : null;
+      if (!target) return;
+      const b = target.getBoundingClientRect();
+      after = ev.clientY > b.top + b.height / 2;
+      target.classList.add(after ? 'over-b' : 'over-t');
+    };
+    const end = commit => {
+      row.onpointermove = row.onpointerup = row.onpointercancel = null;
+      clear(); row.classList.remove('dragging');
+      if (!commit) return;
+      if (!dragging) { select(n); return; }
+      if (folderChip) { n.folder = folderChip.dataset.f === 'none' ? null : folderChip.dataset.f; persist(); refreshLists(); paintTopButtons(); return; }
+      if (!target) return;
+      const dest = notes.find(x => x.id === target.dataset.id);
+      notes.splice(notes.indexOf(n), 1);
+      notes.splice(notes.indexOf(dest) + (after ? 1 : 0), 0, n);
+      settings.sort = 'manual'; sortDd.setValue('manual'); saveSettings(); persist(); renderLibrary();
+    };
+    row.onpointerup = () => end(true);
+    row.onpointercancel = () => end(false);
+  }
+
+  // ---- board: notes as cards on a dotted canvas ----
+  const CARD_W = 210, CARD_H = 150, GAP = 16;
+  function placeNew(list) { // a note that has no spot yet gets the next free slot in a 4-wide grid
+    const taken = notes.filter(n => n.pos);
+    let i = 0, changed = false;
+    for (const n of list) {
+      if (n.pos) continue;
+      let slot;
+      do { slot = { x: GAP + (i % 4) * (CARD_W + GAP), y: GAP + Math.floor(i / 4) * (CARD_H + GAP) }; i++; } while (taken.some(t => Math.abs(t.pos.x - slot.x) < 20 && Math.abs(t.pos.y - slot.y) < 20));
+      n.pos = slot; taken.push(n); changed = true;
+    }
+    return changed;
+  }
+  function renderBoard() {
+    const shown = sorted(visibleNotes());
+    bcount.textContent = `${shown.length} note${shown.length === 1 ? '' : 's'}`;
+    if (placeNew(shown)) persist();
+    plane.replaceChildren();
+    let w = 600, h = 400;
+    for (const n of shown) { plane.append(boardCard(n)); w = Math.max(w, n.pos.x + CARD_W + 160); h = Math.max(h, n.pos.y + CARD_H + 160); }
+    plane.style.width = w + 'px'; plane.style.height = h + 'px';
+    if (!shown.length) plane.append(mk('div', { id: 'empty', style: 'position:absolute;left:20px;top:10px' }, mk('div', { textContent: notes.length ? 'Nothing matches these filters' : 'No notes yet' }), notes.length ? mk('button', { className: 'btn', type: 'button', textContent: 'Clear filters', onclick: clearFilters }) : mk('button', { className: 'btn', type: 'button', textContent: 'New note', onclick: newNote })));
+  }
+  function boardCard(n) {
+    const c = mk('div', { className: 'card' + (n.pinned ? ' pinned' : '') });
+    c.dataset.id = n.id; c.style.left = n.pos.x + 'px'; c.style.top = n.pos.y + 'px';
+    if (n.tags[0]) c.style.background = `linear-gradient(hsl(${tagHue(n.tags[0])} 55% 55% / .16), hsl(${tagHue(n.tags[0])} 55% 55% / .16)), rgb(var(--bg))`;
+    c.append(mk('div', { className: 'ct', textContent: labelOf(n) }));
+    const sub = lines(n).slice(n.title ? 0 : 1, 5).join('\n');
+    c.append(mk('div', { className: 'cs', textContent: sub }));
+    if (n.tags.length) c.append(mk('div', { className: 'ctags' }, ...n.tags.slice(0, 3).map(tagPill)));
+    c.append(mk('div', { className: 'cm', textContent: [folderName(n.folder), n.dueAt && fmtDue(n.dueAt)].filter(Boolean).join(' \u00b7 ') }));
+    c.onpointerdown = e => cardPointer(e, c, n);
+    c.oncontextmenu = e => { e.preventDefault(); noteMenu(n, e.clientX, e.clientY); };
+    return c;
+  }
+  function cardPointer(e, c, n) {
+    if (e.button !== 0) return;
+    const sx = e.clientX, sy = e.clientY, ox = n.pos.x, oy = n.pos.y;
+    let moved = false;
+    c.setPointerCapture(e.pointerId); c.classList.add('grab');
+    c.onpointermove = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) > 5) moved = true;
+      if (!moved) return;
+      n.pos = { x: Math.max(0, Math.round(ox + dx)), y: Math.max(0, Math.round(oy + dy)) };
+      c.style.left = n.pos.x + 'px'; c.style.top = n.pos.y + 'px';
+    };
+    const end = commit => {
+      c.onpointermove = c.onpointerup = c.onpointercancel = null; c.classList.remove('grab');
+      if (!commit) return;
+      if (!moved) { select(n); return; }
+      persist(); renderBoard();
+    };
+    c.onpointerup = () => end(true);
+    c.onpointercancel = () => end(false);
+  }
+  // Line the visible cards up: one column per folder, or a plain grid when a single folder is showing.
+  tidy.onclick = () => {
+    const shown = sorted(visibleNotes());
+    const f = settings.folderFilter;
+    if (f === 'all') {
+      const cols = [null, ...settings.folders.map(x => x.id)];
+      cols.forEach((fid, ci) => shown.filter(n => (n.folder || null) === fid).forEach((n, ri) => { n.pos = { x: GAP + ci * (CARD_W + GAP), y: GAP + ri * (CARD_H + GAP) }; }));
+    } else shown.forEach((n, i) => { n.pos = { x: GAP + (i % 4) * (CARD_W + GAP), y: GAP + Math.floor(i / 4) * (CARD_H + GAP) }; });
+    persist(); renderBoard();
+  };
+
+  // ---- drop a picture file onto a note ----
+  document.addEventListener('dragover', e => { e.preventDefault(); if (e.dataTransfer?.types?.includes('Files') && view === 'note' && current && !current.sealed) body.classList.add('dropping'); });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) body.classList.remove('dropping'); });
+  document.addEventListener('drop', e => {
+    e.preventDefault(); body.classList.remove('dropping');
+    const img = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
+    if (!img || view !== 'note' || !current || current.sealed) return;
+    const r = document.caretRangeFromPoint?.(e.clientX, e.clientY);
+    if (r && body.contains(r.startContainer)) saved = r.cloneRange(); // land the picture where it was dropped
+    insertImage(img);
+  });
 
   // ---- editor ----
   body.oninput = () => {
@@ -802,10 +1208,12 @@
   // ---- reminders ----
   const fmtDue = ms => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const toLocalInput = ms => new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  remBtn.innerHTML = ICON_BELL; lockBtn.innerHTML = ICON_LOCK; expBtn.innerHTML = ICON_DOWN;
+  remBtn.innerHTML = ICON_BELL; lockBtn.innerHTML = ICON_LOCK; expBtn.innerHTML = ICON_DOWN; folderBtn.innerHTML = ICON_FOLDER; boardBtn.innerHTML = ICON_BOARD;
   function paintTopButtons() {
     remBtn.classList.toggle('on', !!(current && current.dueAt));
     remBtn.title = current?.dueAt ? 'Reminder: ' + fmtDue(current.dueAt) : 'Set a reminder';
+    folderBtn.classList.toggle('on', !!(current && current.folder));
+    folderBtn.title = current?.folder ? 'Folder: ' + (folderName(current.folder) || '') : 'Move to a folder';
     lockBtn.classList.toggle('on', !!(current && current.lock));
     lockBtn.title = current?.lock ? 'Locked note: options' : 'Lock this note with a password';
   }
@@ -904,7 +1312,7 @@
       }
     }).join('');
     const text = walk(t.content).replace(/\n{3,}/g, '\n\n').replace(/(\n- \[[ x]\] [^\n]*)\n\n(?=- \[[ x]\] )/g, '$1\n').trim();
-    return (n.title ? `# ${n.title}\n\n` : '') + text + '\n';
+    return (n.title ? `# ${n.title}\n\n` : '') + (n.tags?.length ? 'Tags: ' + n.tags.map(x => '#' + x).join(' ') + '\n\n' : '') + text + '\n';
   }
   const slugOf = n => (labelOf(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'note');
   const saveText = (path, contents) => window.__TAURI__.core.invoke('save_text', { path, contents });
@@ -1034,6 +1442,7 @@
   document.addEventListener('keydown', e => {
     if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); setView('library'); q.focus(); q.select(); }
     if (e.key === 'Escape' && !pop.hidden) closePop();
+    if (e.key === 'Escape' && !ctx.hidden) closeCtx();
   });
 
   // ---- settings ----
@@ -1070,12 +1479,16 @@
       let html = n.html ?? escapeHtml(n.body || '').replace(/\n/g, '<br>');
       if (n.html === undefined) for (const it of n.items || []) html += `<div data-cb="${it.done ? 1 : 0}">${escapeHtml(it.text)}</div>`;
       return { id: n.id || crypto.randomUUID(), title: n.title ?? n.text ?? '', html: n.lock ? '' : html, pinned: !!n.pinned, open: n.open ?? true, updated: n.updated ?? Date.now(),
-               dueAt: n.dueAt ?? null, notified: !!n.notified, lock: n.lock ?? null, sealed: !!n.lock };
+               dueAt: n.dueAt ?? null, notified: !!n.notified, lock: n.lock ?? null, sealed: !!n.lock,
+               tags: Array.isArray(n.tags) ? n.tags : [], folder: n.folder ?? null, pos: n.pos ?? null };
     });
     current = null;
     settings = { ...DEFAULTS, ...(await store.get('settings')) };
     themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
     onTopSw.checked = !!settings.onTop; fadeSw.checked = !!settings.fade;
+    settings.folders = Array.isArray(settings.folders) ? settings.folders : [];
+    if (settings.folderFilter !== 'all' && settings.folderFilter !== 'none' && !settings.folders.some(f => f.id === settings.folderFilter)) settings.folderFilter = 'all';
+    sortDd.setValue(settings.sort);
     applyTheme(); applyWindow();
     const start = notes.find(n => n.id === settings.activeId && n.open) || openNotes()[0];
     if (!notes.length) newNote(); else if (start) select(start); else setView('library');
