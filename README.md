@@ -27,14 +27,16 @@ A small notes widget for Windows that lives on your desktop, remembers where you
 
 <table>
 <tr>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/write.jpg" alt="Write anything"><br><b>Write anything</b><br>Rich text, checklists, code, pictures.</td>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/organise.jpg" alt="Sort it later"><br><b>Sort it later</b><br>Tags and folders inside folders.</td>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/board.jpg" alt="A board for the chaos"><br><b>A board for the chaos</b><br>Drag, tidy up, zoom.</td>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/write.jpg" width="420" alt="Write anything"><br><b>Write anything</b><br>Rich text, checklists, code, pictures.</td>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/organise.jpg" width="420" alt="Sort it later"><br><b>Sort it later</b><br>Tags and folders inside folders.</td>
 </tr>
 <tr>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/lock.jpg" alt="Lock and remind"><br><b>Lock and remind</b><br>A password and reminders.</td>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/window.jpg" alt="Widget or full window"><br><b>Widget or full window</b><br>One click either way.</td>
-<td width="33%" valign="top" align="center"><img src="docs/tiles/themes.jpg" alt="Five themes"><br><b>Five themes</b><br>Glass, Dark, Light, Paper and AMOLED. The picture shows the first four.</td>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/board.jpg" width="420" alt="A board for the chaos"><br><b>A board for the chaos</b><br>Drag, tidy up, zoom.</td>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/lock.jpg" width="420" alt="Lock and remind"><br><b>Lock and remind</b><br>A password and reminders.</td>
+</tr>
+<tr>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/window.jpg" width="420" alt="Widget or full window"><br><b>Widget or full window</b><br>One click either way.</td>
+<td width="50%" valign="top" align="center"><img src="docs/tiles/themes.jpg" width="420" alt="Five themes"><br><b>Five themes</b><br>Glass, Dark, Light, Paper and AMOLED.</td>
 </tr>
 </table>
 
