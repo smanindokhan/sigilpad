@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sigilpad: a spellbook for stray thoughts</title>
-<meta name="description" content="Sigilpad is a free notes widget for Windows. Dump text, code and checklists into it, then sort them with tabs, tags, folders inside folders and a board.">
+<title>Sigilpad: a spellbook for stray thoughts, free Windows notes widget</title>
+<meta name="description" content="Sigilpad is a free desktop notes widget for Windows and a Sticky Notes alternative: tags, folders inside folders, a board, quick capture, no account.">
 <link rel="canonical" href="https://sigilpad.anindo.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sigilpad">
@@ -24,6 +24,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Sigilpad",
+  "description": "A free notes widget for Windows. Dump text, code and checklists into it, then sort them with tabs, tags, folders inside folders and a board.",
+  "url": "https://sigilpad.anindo.dev/",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "0.2.3",
+  "isAccessibleForFree": true,
+  "downloadUrl": "https://github.com/smanindokhan/sigilpad/releases/latest",
+  "image": "https://sigilpad.anindo.dev/assets/og.jpg",
+  "author": { "@type": "Person", "name": "Anindo Khan", "url": "https://github.com/smanindokhan" }
+}
+</script>
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -31,13 +47,14 @@
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top"><img src="assets/book.png" width="32" height="32" alt=""><span>Sigilpad</span></a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="mainnav">
       <a href="#try">Try it</a>
       <a href="#features">Features</a>
       <a href="install/">Install</a>
       <a href="#faq">Questions</a>
     </nav>
     <div class="nav-act">
+      <button class="menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <a class="btn btn-s btn-2" href="https://github.com/smanindokhan/sigilpad" aria-label="Sigilpad on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
       <a class="btn btn-s" href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a>
     </div>
@@ -93,15 +110,15 @@
   <h2 id="h-feat" data-rise>Sort it when you are ready</h2>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>Tags, and folders inside folders</h3><p>Work holds Clients, Clients holds each client. Folders go three levels deep, and a folder shows everything below it.</p></div>
-    <img src="assets/e2.jpg" width="2000" height="1240" loading="lazy" alt="The library sidebar with a Work folder, a Clients subfolder, tags and notes">
+    <img src="assets/e2.jpg?v=2" width="2000" height="1240" loading="lazy" alt="The library sidebar with a Work folder, a Clients subfolder, tags and notes">
   </article>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>A board for the chaos</h3><p>Notes become cards. Drag them anywhere, line them up with Tidy up, zoom out to see the lot.</p></div>
-    <img src="assets/e3.jpg" width="2080" height="1240" loading="lazy" alt="The board view: eight note cards colour-coded by tag, with the zoom control">
+    <img src="assets/e3.jpg?v=2" width="2080" height="1240" loading="lazy" alt="The board view: eight note cards colour-coded by tag, with the zoom control">
   </article>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>Lock it. Remind yourself.</h3><p>A password on the private notes, encrypted on disk. A Windows notification when something is due.</p></div>
-    <img src="assets/e4.jpg" width="2000" height="1240" loading="lazy" alt="The note menu open, offering folder, tag, reminder, lock and export">
+    <img src="assets/e4.jpg?v=2" width="2000" height="1240" loading="lazy" alt="The note menu open, offering folder, tag, reminder, lock and export">
   </article>
 </section>
 
@@ -130,6 +147,7 @@
     <details name="faq" data-rise><summary>Where are my notes saved?</summary><p>In %APPDATA%\com.sigilpad.app\notes.json. Settings has a button that opens the folder and another that moves it, for example into a synced folder.</p></details>
     <details name="faq" data-rise><summary>Windows says the publisher is unknown.</summary><p>The installer is not code-signed yet. Choose More info, then Run anyway. It installs for your user only. <a href="install/">Step by step</a>.</p></details>
     <details name="faq" data-rise><summary>Can I get my notes out?</summary><p>Yes. Export one note as Markdown from its menu, or all of them from Settings.</p></details>
+    <details name="faq" data-rise><summary>How is it different from Sticky Notes?</summary><p>Folders, tags and a board, and no account. Sticky Notes syncs across devices, Sigilpad does not. <a href="sticky-notes-alternative/">Full comparison</a>.</p></details>
     <details name="faq" data-rise><summary>Mac or Linux?</summary><p>Not yet. Sigilpad is Windows 10 and 11 only for now.</p></details>
   </div>
 </section>
@@ -152,6 +170,7 @@
       <a href="#try">Try it</a>
       <a href="#features">Features</a>
       <a href="install/">Install guide</a>
+      <a href="sticky-notes-alternative/">Sticky Notes alternative</a>
       <a href="#faq">Questions</a>
       <a href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a>
       <a href="https://github.com/smanindokhan/sigilpad">GitHub</a>

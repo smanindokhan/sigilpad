@@ -65,6 +65,8 @@ h3 { font-size: var(--text-h3); line-height: 1.25; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 20px; }
 .brand img { image-rendering: pixelated; }
 .nav nav { display: flex; gap: 24px; margin-left: 24px; margin-right: auto; font-size: var(--text-small); color: var(--color-muted); }
+.menu-btn { display: none; place-items: center; width: 40px; height: 36px; background: var(--color-paper-3); color: var(--color-ink); }
+.menu-btn:hover { background: var(--color-rule-2); }
 .nav nav a { text-decoration: none; padding: 8px 0; }
 .nav nav a[aria-current] { color: var(--color-ink); }
 .nav nav a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 6px; }
@@ -92,7 +94,7 @@ h3 { font-size: var(--text-h3); line-height: 1.25; }
 
 /* the real app on a desktop, in the same bezel as the video */
 .desk { padding: 12px; background: var(--color-rule-2); box-shadow: var(--shadow-card); }
-.screen { position: relative; height: 516px; overflow: hidden; background: var(--color-paper-2) url("assets/desk.jpg") center / cover; }
+.screen { position: relative; height: 516px; overflow: hidden; background: var(--color-paper-2) url("assets/desk.jpg?v=2") center / cover; }
 .screen iframe { position: absolute; inset: 0; margin: auto; display: block; width: 340px; max-width: 100%; height: 452px; border: 0; background: transparent; color-scheme: light dark; }
 
 /* the install guide page */
@@ -115,6 +117,33 @@ code { display: inline-block; line-height: 1.2; font-family: var(--font-mono); f
 .facts-list dd, .fixes dd { margin: 0; color: var(--color-ink-2); }
 .fixes { display: grid; gap: 4px; margin: 0; }
 .fixes dd { margin-bottom: 16px; }
+
+/* the comparison page */
+.cmp-page { gap: 56px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { display: grid; gap: 8px; align-content: start; padding: 24px; background: var(--color-paper-2); color: var(--color-ink); border-top: 2px solid var(--color-accent); }
+.card h2 { font-size: 20px; }
+.card p { color: var(--color-ink-2); }
+.gsec.wide { max-width: none; }
+.cmp-wrap { overflow-x: auto; }
+.cmp { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+.cmp th, .cmp td { padding: 16px; border-top: 1px solid var(--color-rule); font-weight: 400; color: var(--color-ink-2); }
+.cmp thead th { border-top: 0; font-family: var(--font-display); font-weight: 500; font-size: var(--text-h3); color: var(--color-ink); }
+.cmp tbody th { color: var(--color-ink); font-weight: 500; }
+.cmp .us { background: var(--color-paper-3); color: var(--color-ink); }
+.cmp td.y { color: var(--color-accent); }
+.cmp td.n { color: var(--color-muted); }
+.lg { display: inline-flex; align-items: center; gap: 8px; }
+.lg-i { flex: none; width: 20px; height: 20px; }
+.lg-mono { filter: invert(1); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.pair figure { margin: 0; display: grid; gap: 12px; }
+.pair img { width: 100%; height: auto; box-sizing: border-box; padding: 8px; background: var(--color-rule-2); box-shadow: var(--shadow-card); }
+.pair figcaption { font-weight: 500; }
+.note { display: grid; gap: 8px; padding: 24px; background: var(--color-paper-2); color: var(--color-ink); border-top: 2px solid var(--color-accent-2); }
+.note h2 { font-size: 20px; }
+.note p { color: var(--color-ink-2); }
 
 /* features */
 .features { padding: 56px 0 40px; }
@@ -165,12 +194,18 @@ code { display: inline-block; line-height: 1.2; font-family: var(--font-mono); f
 .js [data-rise].in { opacity: 1; transform: none; transition: opacity var(--dur) var(--ease-out) var(--d, 0ms), transform var(--dur) var(--ease-out) var(--d, 0ms); }
 
 @media (max-width: 860px) {
+  .cards, .pair { grid-template-columns: minmax(0, 1fr); }
+  .cmp-page { gap: 40px; }
   .guide { gap: 48px; padding: 40px 0 72px; }
   .facts-list { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .facts-list dd { margin-bottom: 12px; }
   :root { --text-h1: 32px; --text-h2: 24px; }
+  .menu-btn { display: grid; }
   .nav nav { display: none; }
   .nav-in { justify-content: space-between; }
+  .nav.open .nav-in { flex-wrap: wrap; height: auto; padding-bottom: 12px; }
+  .nav.open nav { display: grid; order: 3; width: 100%; margin: 0; gap: 4px; font-size: var(--text-lead); color: var(--color-ink); }
+  .nav.open nav a { padding: 12px 0; border-top: 1px solid var(--color-rule); }
   .nav-act .btn-2 { display: none; }
   .hero, .try, .faq { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .screen { height: 520px; }

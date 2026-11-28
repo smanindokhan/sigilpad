@@ -1,0 +1,15 @@
+# Sigilpad
+
+> A free notes widget for Windows 10 and 11. It lives on the desktop, starts with Windows and keeps everything in one local file. No account, no tracking.
+
+## Pages
+- [Home](https://sigilpad.anindo.dev/): what it is, a live in-browser demo, features and FAQ
+- [Install guide](https://sigilpad.anindo.dev/install/): download, run, silent install, updating, uninstalling, fixes
+- [Sigilpad vs Windows Sticky Notes](https://sigilpad.anindo.dev/sticky-notes-alternative/): when to pick which
+
+## Facts
+- Platform: Windows 10 and 11 only
+- Price: free
+- Storage: one notes.json in %APPDATA%\com.sigilpad.app
+- Features: tags, folders three levels deep, board view, five themes, password-locked notes, reminders, Markdown export, Ctrl+Alt+N quick capture
+- Source and downloads: https://github.com/smanindokhan/sigilpad

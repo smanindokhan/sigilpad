@@ -63,3 +63,12 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('fullscreenchange', paintFs);
   paint();
 })();
+
+// ---- small screens: the menu button opens the page links ----
+(function () {
+  const nav = document.querySelector('.nav'), btn = document.getElementById('menu'); if (!nav || !btn) return;
+  const set = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+  btn.onclick = () => set(!nav.classList.contains('open'));
+  nav.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
