@@ -226,10 +226,19 @@
   button.tag { opacity: .75; } button.tag.on { opacity: 1; box-shadow: inset 0 0 0 1px var(--accent); }
   #tagstrip { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
   #tagstrip .tag { flex: none; }
-  #fstrip { display: flex; gap: 4px; overflow-x: auto; flex: none; scrollbar-width: none; padding-bottom: 2px; }
+  #fstrip, .fsub { display: flex; gap: 4px; overflow-x: auto; flex: none; scrollbar-width: none; padding-bottom: 2px; }
   .fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; opacity: .75; }
   .fchip small { opacity: .55; }
   .fchip.on { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  #fsubs { display: flex; flex-direction: column; gap: 4px; flex: none; } #fsubs:empty { display: none; }
+  .fsub { margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--line); }
+  .fchip.in { opacity: 1; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  #zoomctl { margin-left: auto; display: inline-flex; align-items: center; height: 30px; box-sizing: border-box; padding: 0 2px; border: 1px solid var(--line); border-radius: 8px; }
+  #zoomctl .ib { width: 26px; height: 26px; }
+  #zoomctl .btn { min-height: 26px; height: 26px; min-width: 46px; padding: 0 4px; border: 0; background: transparent; font-size: 12.5px; }
+  #zoomctl .btn:hover { background: var(--hover); }
+  #tidy { height: 30px; padding: 0 12px; background: transparent; font-size: 12.5px; }
+  #tidy:hover { background: var(--hover); }
   .fchip.drop { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
   .fchip.add { padding: 3px 7px; } .fchip.add svg { width: 12px; height: 12px; }
   .fchip .fx { display: none; width: 14px; height: 14px; align-items: center; justify-content: center; } .fchip:hover .fx { display: inline-flex; } .fchip .fx svg { width: 10px; height: 10px; }
@@ -318,13 +327,14 @@
     <h2>Library <small id="count"></small><span id="sortHost"></span><button class="ib add" id="libNew" title="New note"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New note</span></button></h2>
     <input id="q" type="search" placeholder="Search notes&hellip;" autocomplete="off">
     <div id="fstrip"></div>
+    <div id="fsubs"></div>
     <div id="tagstrip"></div>
     <div id="rows"></div>
   </div>
 
   <!-- board: every note as a card you can drag around -->
   <div class="page" id="board" hidden>
-    <h2>Board <small id="bcount"></small><button class="btn" id="tidy" type="button" style="margin-left:auto" title="Line the cards up in columns by folder">Tidy up</button></h2>
+    <h2>Board <small id="bcount"></small><span id="zoomctl"><button class="ib" id="zoomOut" type="button" title="Zoom out (Ctrl + scroll)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="btn" id="zoomVal" type="button" title="Reset zoom to 100%">100%</button><button class="ib" id="zoomIn" type="button" title="Zoom in (Ctrl + scroll)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span><button class="btn" id="tidy" type="button" style="margin-left:8px" title="Line the cards up in columns by folder">Tidy up</button></h2>
     <div id="canvas"><div id="plane"></div></div>
   </div>
 
@@ -410,7 +420,7 @@
   }
 
   let store, notes = [], current = null, view = 'note', backView = 'note', isFull = false;
-  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false, full: false, widgetBox: null, sort: 'recent', folders: [], folderFilter: 'all' };
+  const DEFAULTS = { theme: 'glass', accent: '#6aa9ff', opacity: 45, activeId: null, onTop: false, fade: false, full: false, widgetBox: null, sort: 'recent', folders: [], folderFilter: 'all', boardZoom: 1 };
   let settings = { ...DEFAULTS };
 
   // ---- locked notes: AES-GCM with a key derived from the password; the key lives only in memory ----
@@ -711,12 +721,20 @@
   const tagStyle = t => `background:hsl(${tagHue(t)} 55% 55% / .22);border-color:hsl(${tagHue(t)} 55% 55% / .55)`;
   const tagPill = t => { const e = mk('span', { className: 'tag', textContent: '#' + t }); e.style.cssText = tagStyle(t); return e; };
   const allTags = () => { const m = new Map(); for (const n of notes) for (const t of n.tags) m.set(t, (m.get(t) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
-  const folderName = id => settings.folders.find(f => f.id === id)?.name;
+  // Folders nest: a folder may have a `parent` id. A note sits in one folder and also counts for every folder above it.
+  const MAX_FOLDER_DEPTH = 3;
+  const folderById = id => settings.folders.find(f => f.id === id);
+  const kids = pid => settings.folders.filter(f => (f.parent || null) === pid);
+  const folderPathIds = id => { const out = []; for (let f = folderById(id); f && out.length < 8; f = folderById(f.parent)) out.unshift(f.id); return out; };
+  const folderName = id => folderPathIds(id).map(i => folderById(i).name).join(' / ') || undefined;
+  const inFolder = (n, fid) => !!n.folder && folderPathIds(n.folder).includes(fid);
+  const folderOptions = (pid = null, depth = 0) => kids(pid).flatMap(f => [{ f, depth }, ...folderOptions(f.id, depth + 1)]);
+  const indented = o => '\u2003'.repeat(o.depth) + o.f.name;
   const tagFilter = new Set(); // lives only while the app runs
   function inScope(n) {
     const f = settings.folderFilter;
     if (f === 'none' && n.folder) return false;
-    if (f !== 'all' && f !== 'none' && n.folder !== f) return false;
+    if (f !== 'all' && f !== 'none' && !inFolder(n, f)) return false;
     for (const t of tagFilter) if (!n.tags.includes(t)) return false;
     return true;
   }
@@ -744,25 +762,32 @@
   function clearFilters() { q.value = ''; tagFilter.clear(); settings.folderFilter = 'all'; saveSettings(); refreshLists(); }
 
   function renderFolders() {
-    fstrip.replaceChildren();
+    fstrip.replaceChildren(); fsubs.replaceChildren();
+    const cur = settings.folderFilter, path = cur === 'all' || cur === 'none' ? [] : folderPathIds(cur);
     const chip = (id, label, count) => {
-      const c = mk('button', { className: 'fchip' + (settings.folderFilter === id ? ' on' : ''), type: 'button', title: label });
+      const c = mk('button', { className: 'fchip' + (cur === id ? ' on' : path.includes(id) ? ' in' : ''), type: 'button', title: label });
       c.dataset.f = id; c.append(mk('span', { textContent: label }), mk('small', { textContent: count }));
       c.onclick = () => { settings.folderFilter = id; saveSettings(); refreshLists(); };
       return c;
     };
+    // the chips of one level, then a + that adds a folder inside `pid`
+    const fill = (row, pid) => {
+      for (const f of kids(pid)) {
+        const c = chip(f.id, f.name, notes.filter(n => inFolder(n, f.id)).length);
+        c.title = f.name + ' (double-click to rename)';
+        c.ondblclick = () => inlineName(c.firstChild, f.name, name => { f.name = name; saveSettings(); refreshLists(); });
+        c.append(mk('span', { className: 'fx', innerHTML: ICON_X, title: 'Delete folder (its notes and subfolders move up one level)', onclick: e => { e.stopPropagation(); removeFolder(f); } }));
+        row.append(c);
+      }
+      const add = mk('button', { className: 'fchip add', type: 'button', title: pid ? 'New subfolder' : 'New folder', innerHTML: ICON_PLUS });
+      add.onclick = () => inlineName(add, '', name => { const f = { id: crypto.randomUUID(), name, parent: pid }; settings.folders.push(f); settings.folderFilter = f.id; saveSettings(); refreshLists(); });
+      row.append(add);
+    };
     fstrip.append(chip('all', 'All', notes.length));
     if (settings.folders.length) fstrip.append(chip('none', 'Unfiled', notes.filter(n => !n.folder).length));
-    for (const f of settings.folders) {
-      const c = chip(f.id, f.name, notes.filter(n => n.folder === f.id).length);
-      c.title = f.name + ' (double-click to rename)';
-      c.ondblclick = () => inlineName(c.firstChild, f.name, name => { f.name = name; saveSettings(); refreshLists(); });
-      c.append(mk('span', { className: 'fx', innerHTML: ICON_X, title: 'Delete folder (its notes stay, unfiled)', onclick: e => { e.stopPropagation(); removeFolder(f); } }));
-      fstrip.append(c);
-    }
-    const add = mk('button', { className: 'fchip add', type: 'button', title: 'New folder', innerHTML: ICON_PLUS });
-    add.onclick = () => inlineName(add, '', name => { const f = { id: crypto.randomUUID(), name }; settings.folders.push(f); settings.folderFilter = f.id; saveSettings(); refreshLists(); });
-    fstrip.append(add);
+    fill(fstrip, null);
+    // one more row under the strip for every level of the chosen folder's path
+    path.forEach((id, d) => { if (d + 1 >= MAX_FOLDER_DEPTH) return; const row = mk('div', { className: 'fsub' }); row.style.marginLeft = 8 + d * 14 + 'px'; fill(row, id); fsubs.append(row); });
   }
   // Swap an element for a small text box; Enter keeps the name, Esc or clicking away cancels.
   function inlineName(el, value, done) {
@@ -774,12 +799,13 @@
     inp.onblur = () => end(false);
   }
   function removeFolder(f) {
-    const moved = notes.filter(n => n.folder === f.id), at = settings.folders.indexOf(f);
-    moved.forEach(n => { n.folder = null; });
+    const up = f.parent || null, at = settings.folders.indexOf(f), wasFilter = settings.folderFilter;
+    const moved = notes.filter(n => n.folder === f.id), sub = kids(f.id);
+    moved.forEach(n => { n.folder = up; }); sub.forEach(k => { k.parent = up; });
     settings.folders.splice(at, 1);
-    if (settings.folderFilter === f.id) settings.folderFilter = 'all';
+    if (settings.folderFilter === f.id) settings.folderFilter = up || 'all';
     saveSettings(); persist(); refreshLists();
-    toastMsg(`Deleted folder \u201c${f.name}\u201d`, 'Undo', () => { settings.folders.splice(at, 0, f); moved.forEach(n => { n.folder = f.id; }); saveSettings(); persist(); refreshLists(); });
+    toastMsg(`Deleted folder \u201c${f.name}\u201d`, 'Undo', () => { settings.folders.splice(at, 0, f); moved.forEach(n => { n.folder = f.id; }); sub.forEach(k => { k.parent = f.id; }); settings.folderFilter = wasFilter; saveSettings(); persist(); refreshLists(); });
   }
   function renderTagStrip() {
     tagstrip.replaceChildren();
@@ -821,7 +847,7 @@
     const item = (id, label) => mk('button', { className: 'dd-item' + (current.folder === id ? ' sel' : ''), type: 'button', textContent: label, onclick: () => set(id) });
     const nf = mk('input', { type: 'text', placeholder: 'New folder\u2026', maxLength: 30 });
     nf.onkeydown = e => { if (e.key === 'Enter' && nf.value.trim()) { const f = { id: crypto.randomUUID(), name: nf.value.trim() }; settings.folders.push(f); saveSettings(); set(f.id); } };
-    openPop('folder', mk('div', { className: 'pop-t', textContent: 'Move to folder' }), item(null, 'No folder'), ...settings.folders.map(f => item(f.id, f.name)), nf);
+    openPop('folder', mk('div', { className: 'pop-t', textContent: 'Move to folder' }), item(null, 'No folder'), ...folderOptions().map(o => item(o.f.id, indented(o))), nf);
   };
 
   // The "..." menu in the editor header: folder, tags, reminder, lock, export.
@@ -882,7 +908,7 @@
         if (e.key === 'Escape') closeCtx();
       };
       showCtx(x, y, [mk('div', { className: 'ctx-t', textContent: 'Move to folder' }),
-        ctxItem('No folder', () => pick(null), mark(null)), ...settings.folders.map(f => ctxItem(f.name, () => pick(f.id), mark(f.id))), nf]);
+        ctxItem('No folder', () => pick(null), mark(null)), ...folderOptions().map(o => ctxItem(indented(o), () => pick(o.f.id), mark(o.f.id))), nf]);
       nf.focus();
     };
     const tagStep = () => {
@@ -1013,14 +1039,34 @@
     }
     return changed;
   }
+  // Zoom uses CSS zoom on the plane, so the scrollbars follow the zoomed size.
+  const ZMIN = 0.4, ZMAX = 1.6, zoomOf = () => Math.min(ZMAX, Math.max(ZMIN, +settings.boardZoom || 1));
+  function paintZoom() { plane.style.zoom = zoomOf(); zoomVal.textContent = Math.round(zoomOf() * 100) + '%'; }
+  function setZoom(z, mx = canvas.clientWidth / 2, my = canvas.clientHeight / 2) { // mx, my: the point that stays put
+    z = Math.min(ZMAX, Math.max(ZMIN, Math.round(z * 100) / 100));
+    const k = z / zoomOf(); if (k === 1) return;
+    settings.boardZoom = z; paintZoom(); saveSettings();
+    canvas.scrollLeft = (canvas.scrollLeft + mx) * k - mx; canvas.scrollTop = (canvas.scrollTop + my) * k - my;
+  }
+  zoomIn.onclick = () => setZoom(zoomOf() + 0.1);
+  zoomOut.onclick = () => setZoom(zoomOf() - 0.1);
+  zoomVal.onclick = () => setZoom(1);
+  canvas.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    setZoom(zoomOf() * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
   function renderBoard() {
     const shown = sorted(visibleNotes());
-    bcount.textContent = `${shown.length} note${shown.length === 1 ? '' : 's'}`;
+    const filtered = shown.length !== notes.length;
+    bcount.textContent = filtered ? `${shown.length} of ${notes.length} (filtered, click to clear)` : `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+    bcount.style.cursor = filtered ? 'pointer' : ''; bcount.onclick = filtered ? clearFilters : null;
     if (placeNew(shown)) persist();
     plane.replaceChildren();
     let w = 600, h = 400;
     for (const n of shown) { plane.append(boardCard(n)); w = Math.max(w, n.pos.x + CARD_W + 160); h = Math.max(h, n.pos.y + CARD_H + 160); }
-    plane.style.width = w + 'px'; plane.style.height = h + 'px';
+    plane.style.width = w + 'px'; plane.style.height = h + 'px'; paintZoom();
     if (!shown.length) plane.append(mk('div', { id: 'empty', style: 'position:absolute;left:20px;top:10px' }, mk('div', { textContent: notes.length ? 'Nothing matches these filters' : 'No notes yet' }), notes.length ? mk('button', { className: 'btn', type: 'button', textContent: 'Clear filters', onclick: clearFilters }) : mk('button', { className: 'btn', type: 'button', textContent: 'New note', onclick: newNote })));
   }
   function boardCard(n) {
@@ -1042,7 +1088,7 @@
     let moved = false;
     c.setPointerCapture(e.pointerId); c.classList.add('grab');
     c.onpointermove = ev => {
-      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      const dx = (ev.clientX - sx) / zoomOf(), dy = (ev.clientY - sy) / zoomOf();
       if (!moved && Math.hypot(dx, dy) > 5) moved = true;
       if (!moved) return;
       n.pos = { x: Math.max(0, Math.round(ox + dx)), y: Math.max(0, Math.round(oy + dy)) };
@@ -1487,6 +1533,7 @@
     themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
     onTopSw.checked = !!settings.onTop; fadeSw.checked = !!settings.fade;
     settings.folders = Array.isArray(settings.folders) ? settings.folders : [];
+    for (const f of settings.folders) if (f.parent && !folderById(f.parent)) f.parent = null;
     if (settings.folderFilter !== 'all' && settings.folderFilter !== 'none' && !settings.folders.some(f => f.id === settings.folderFilter)) settings.folderFilter = 'all';
     sortDd.setValue(settings.sort);
     applyTheme(); applyWindow();
