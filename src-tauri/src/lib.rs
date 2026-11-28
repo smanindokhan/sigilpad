@@ -149,6 +149,8 @@ pub fn run() {
                 }
             }
 
+            // The version, greyed out at the top of the tray menu, so it can be checked without opening Settings.
+            let version_i = MenuItem::with_id(app, "version", format!("Sigilpad {}", env!("CARGO_PKG_VERSION")), false, None::<&str>)?;
             let toggle_i = MenuItem::with_id(app, "toggle", "Show / Hide", true, None::<&str>)?;
             let settings_i = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let auto_i = CheckMenuItem::with_id(
@@ -162,7 +164,7 @@ pub fn run() {
             // Ghost mode: the widget ignores the mouse, so clicks pass through to the windows underneath.
             let ghost_i = CheckMenuItem::with_id(app, "ghost", "Click-through (ghost mode)", true, false, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&toggle_i, &settings_i, &auto_i, &ghost_i, &quit_i])?;
+            let menu = Menu::with_items(app, &[&version_i, &toggle_i, &settings_i, &auto_i, &ghost_i, &quit_i])?;
 
             // Ctrl+Alt+N from any app: raise the widget above everything and open a new note.
             let ghost_for_key = ghost_i.clone();

@@ -359,6 +359,7 @@
     <div class="field col"><span>Quick-add hotkey</span><span class="hint" id="hotkeyInfo"></span></div>
     <div class="field col"><span>Export</span><div class="btns"><button class="btn" id="exportAll" type="button">Export all notes as Markdown&hellip;</button></div><div class="hint" id="exportMsg" hidden></div></div>
     <div class="field col"><span style="display:flex;justify-content:space-between">Opacity <span id="pct"></span></span><input id="op" type="range" min="10" max="100" step="1"></div>
+    <div class="field"><span>Version</span><span class="hint" id="verInfo"></span></div>
   </div>
   <div id="toast" hidden></div>
   <div id="slash" class="dd-list slash" hidden></div>
@@ -1601,6 +1602,7 @@
       await showLocation();
       checkReminders();
       window.__TAURI__.core.invoke('hotkey_ok').then(ok => {
+        window.__TAURI__.app.getVersion().then(v => { verInfo.textContent = 'Sigilpad ' + v; }).catch(() => {});
         hotkeyInfo.textContent = ok ? 'Ctrl+Alt+N opens a new note from any app. Tray menu \u2192 Click-through lets mouse clicks pass through the widget.' : 'Ctrl+Alt+N is already used by another app, so the quick-add hotkey is off.';
       });
     } catch (err) {
