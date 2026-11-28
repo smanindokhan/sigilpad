@@ -72,3 +72,21 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   nav.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => set(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
 })();
+
+// ---- Vercel Web Analytics custom events: one per button or link, named by what it does ----
+(function () {
+  const kinds = [
+    ['#vpause', 'video_pause'], ['#vsound', 'video_sound'], ['#vfs', 'video_fullscreen'], ['#menu', 'menu_toggle'],
+    ['a[href*="/releases/latest"]', 'download'], ['a[href$="sigilpad/issues"]', 'report_problem'],
+    ['a[href="https://github.com/smanindokhan/sigilpad"]', 'github'],
+    ['a[href*="sticky-notes-alternative"]', 'compare_page'], ['a[href*="install/"], a[href="./"][aria-current]', 'install_guide'],
+    ['a[href$="#try"]', 'try_widget'], ['a[href$="#features"]', 'nav_features'], ['a[href$="#faq"]', 'nav_faq'],
+  ];
+  const where = el => el.closest('header.nav') ? 'nav' : el.closest('.hero') ? 'hero' : el.closest('.cta') ? 'cta' : el.closest('footer') ? 'footer' : el.closest('.guide-head') ? 'page_top' : 'page';
+  document.addEventListener('click', e => {
+    if (typeof window.va !== 'function') return;
+    const el = e.target.closest('a, button'); if (!el) return;
+    const hit = kinds.find(([sel]) => el.matches(sel)); if (!hit) return;
+    window.va('event', { name: hit[1], data: { location: where(el), page: location.pathname } });
+  });
+})();
