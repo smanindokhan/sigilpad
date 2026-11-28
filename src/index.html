@@ -32,7 +32,7 @@
   .ib.add:hover { opacity: 1; }
   .ib.add svg { width: 15px; height: 15px; }
   #tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; }
-  .tab { flex: none; display: flex; align-items: center; max-width: 150px; height: 30px; box-sizing: border-box; padding: 0 4px 0 10px; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; font-size: 13px; cursor: pointer; opacity: .6; touch-action: none; user-select: none; }
+  .tab { flex: none; display: flex; align-items: center; max-width: 150px; min-height: 30px; box-sizing: border-box; padding: 5px 4px 5px 10px; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; font-size: 13px; cursor: pointer; opacity: .6; touch-action: none; user-select: none; }
   .tab:hover { opacity: 1; background: var(--hover); }
   .tab.active { opacity: 1; font-weight: 600; border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .tab .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -52,12 +52,12 @@
 
   /* dropdown: replaces the native select so every menu looks the same */
   .dd { position: relative; display: inline-block; }
-  .dd-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; box-sizing: border-box; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
+  .dd-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; box-sizing: border-box; padding: 4px 8px 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
   .dd-btn:hover { opacity: 1; background: var(--hover); }
   .dd-btn svg { width: 14px; height: 14px; opacity: .7; }
   .dd-list { max-height: 220px; overflow-y: auto; position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; box-sizing: border-box; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--fg); background: linear-gradient(var(--card), var(--card)), rgba(var(--bg), calc(.6 + var(--opacity) * .4)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
   .dd.right .dd-list { left: auto; right: 0; }
-  .dd-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; font-size: 13px; text-align: left; white-space: nowrap; opacity: .85; }
+  .dd-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; box-sizing: border-box; padding: 5px 12px; border-radius: 6px; font-size: 13px; text-align: left; white-space: nowrap; opacity: .85; }
   .dd-item:hover { background: var(--hover); opacity: 1; }
   .dd-item.sel { color: var(--accent); opacity: 1; }
   .dd-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -70,7 +70,7 @@
   #top { display: flex; align-items: center; gap: 4px; }
   #titleIn { flex: 1; min-width: 0; height: 32px; box-sizing: border-box; border: 1px solid var(--line); outline: 0; border-radius: var(--radius); padding: 0 10px; background: var(--card); color: inherit; font: inherit; font-weight: 600; }
   #fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
-  #fmt > button, #fmt > label { min-width: 28px; height: 28px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; opacity: .75; cursor: pointer; position: relative; padding: 0 4px; }
+  #fmt > button, #fmt > label { min-width: 30px; min-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; opacity: .75; cursor: pointer; position: relative; padding: 4px 6px; }
   #fmt > button:hover, #fmt > label:hover { background: var(--hover); opacity: 1; }
   #fmt input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
   #fmt .sep { width: 1px; height: 16px; background: currentColor; opacity: .2; margin: 0 3px; }
@@ -100,7 +100,7 @@
   .row .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .s { font-size: 12px; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .when { font-size: 11px; opacity: .5; white-space: nowrap; }
-  .row .chip { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--card); opacity: .8; white-space: nowrap; }
+  .row .chip { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--card); opacity: .8; white-space: nowrap; }
   .row .chip:hover { opacity: 1; background: var(--hover); }
   /* pin and delete stay hidden until the row is hovered; a pinned note keeps its pin showing */
   .row .pinb, .row .delb { opacity: 0; }
@@ -113,7 +113,7 @@
   /* settings */
   #locPath { font: 12px/1.4 Consolas, 'Cascadia Mono', monospace; opacity: .7; overflow-wrap: anywhere; }
   .btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
+  .btn { min-height: 30px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
   .btn:hover { opacity: 1; background: var(--hover); }
   #locMsg { display: flex; flex-direction: column; gap: 6px; font-size: 12px; padding-top: 4px; }
   .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }

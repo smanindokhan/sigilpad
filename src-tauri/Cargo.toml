@@ -1,9 +1,9 @@
 [package]
 name = "sigilpad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sigilpad: a desktop notes widget"
 authors = ["you"]
-license = ""
+license = "MIT"
 repository = ""
 edition = "2024"
 rust-version = "1.90"

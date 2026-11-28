@@ -7,7 +7,8 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg)
 ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg)
-![Version](https://img.shields.io/badge/version-0.1.0-green.svg)
+![Version](https://img.shields.io/badge/version-0.1.1-green.svg)
+![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)
 
 <p align="center">
   <img src="docs/screenshots/editor.png" width="340" alt="Sigilpad: a note with a heading, checkbox lines and a coloured code block, open on a tab">
@@ -21,7 +22,7 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 - **Code colours.** Code blocks are coloured as you type by a small built-in colourer (keywords, strings, numbers, comments, function names). It guesses the language, so it is approximate.
 - **Themes.** Glass, Dark, Light, Paper yellow and AMOLED, with an accent colour and an opacity slider.
 - **Desktop widget.** Frameless, transparent, always on the desktop layer (not in the taskbar), and it remembers its position, including which monitor.
-- **Tray icon.** Show/Hide, Settings, Launch at login and Quit.
+- **Tray icon.** Show/Hide, Settings, Launch at login and Quit. The installed app starts with Windows by default; untick it in the tray menu to stop that.
 - **Single instance.** Starting it a second time just shows the running one.
 - **Your own save location.** Choose the folder that holds your notes in Settings.
 
@@ -71,4 +72,4 @@ In **Settings → Notes location** you can pick another folder. Sigilpad copies 
 
 ## License
 
-No license has been chosen yet.
+[MIT](LICENSE)

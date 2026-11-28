@@ -32,6 +32,18 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
+            // First run of an installed (release) build switches "Launch at login" on. The marker file stops it
+            // from turning itself back on after you untick it in the tray. Debug builds never register themselves.
+            #[cfg(not(debug_assertions))]
+            if let Ok(dir) = app.path().app_data_dir() {
+                let marker = dir.join(".autostart-init");
+                if !marker.exists() {
+                    let _ = app.autolaunch().enable();
+                    let _ = std::fs::create_dir_all(&dir);
+                    let _ = std::fs::write(&marker, b"");
+                }
+            }
+
             let toggle_i = MenuItem::with_id(app, "toggle", "Show / Hide", true, None::<&str>)?;
             let settings_i = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let auto_i = CheckMenuItem::with_id(
