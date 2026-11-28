@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="68" viewBox="0 0 244 68" role="img" aria-label="Visit the Sigilpad website">
+  <title>Visit the Sigilpad website</title>
+  <polygon points="8,12 12,12 12,8 236,8 236,12 240,12 240,60 236,60 236,64 12,64 12,60 8,60" fill="#2b2160"/>
+  <polygon points="0,4 4,4 4,0 228,0 228,4 232,4 232,52 228,52 228,56 4,56 4,52 0,52" fill="#1b1540"/>
+  <polygon points="3,7 7,7 7,3 225,3 225,7 229,7 229,49 225,49 225,53 7,53 7,49 3,49" fill="#241c52"/>
+  <text x="26" y="34" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#f2eeff">Visit the website</text>
+  <g fill="#7cc7f2"><rect x="200" y="18" width="4" height="4"/><rect x="204" y="22" width="4" height="4"/><rect x="208" y="26" width="4" height="4"/><rect x="204" y="30" width="4" height="4"/><rect x="200" y="34" width="4" height="4"/></g>
+</svg>
