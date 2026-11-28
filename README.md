@@ -7,7 +7,7 @@
 **A spellbook for stray thoughts.**<br>
 A small notes widget for Windows that lives on your desktop, remembers where you put it, and starts with Windows.
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg?style=flat-square) ![Version](https://img.shields.io/badge/version-0.2.2-green.svg?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg?style=flat-square) ![Version](https://img.shields.io/badge/version-0.2.3-green.svg?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=flat-square)
 
 <a href="https://sigilpad.anindo.dev"><img src="docs/sigilpad.gif" width="640" alt="Sigilpad: a note typing itself on the desktop widget, then the library, the board and the note menu"></a>
 

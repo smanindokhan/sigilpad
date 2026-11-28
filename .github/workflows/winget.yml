@@ -1,0 +1,19 @@
+name: Publish to winget
+
+# Sends each new GitHub release to microsoft/winget-pkgs as a pull request.
+# It stays off until the repository variable WINGET_ENABLED is "true". Turn that on only after the first
+# submission (winget\README.md) has been merged, because this action updates a package that already exists.
+on:
+  release:
+    types: [released]
+
+jobs:
+  winget:
+    if: ${{ vars.WINGET_ENABLED == 'true' }}
+    runs-on: windows-latest
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: smanindokhan.Sigilpad
+          installers-regex: 'Sigilpad\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
