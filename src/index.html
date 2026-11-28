@@ -111,15 +111,26 @@
   #empty { text-align: center; opacity: .4; margin-top: 30px; }
 
   /* settings */
-  #locPath { font: 12px/1.4 Consolas, 'Cascadia Mono', monospace; opacity: .7; overflow-wrap: anywhere; }
+  #locPath { font: 12px/1.4 Consolas, 'Cascadia Mono', monospace; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
   .btn.sm { min-height: 24px; padding: 2px 10px; font-size: 12px; }
   .btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .btn { min-height: 30px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 13px; opacity: .9; }
   .btn:hover { opacity: 1; background: var(--hover); }
   #locMsg { display: flex; flex-direction: column; gap: 6px; font-size: 12px; padding-top: 4px; }
-  .field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-  .field.col { flex-direction: column; align-items: stretch; }
-  .field input[type=color] { width: 44px; height: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 2px; cursor: pointer; }
+  /* settings: small labelled groups, one line per setting */
+  .sgh { margin: 10px 2px 4px; font-size: 12px; opacity: .65; }
+  .sg { border-radius: var(--radius); background: var(--card); }
+  .sr { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; box-sizing: border-box; padding: 6px 12px; }
+  .sr + .sr { border-top: 1px solid var(--line); }
+  .sr.col { flex-direction: column; align-items: stretch; justify-content: center; gap: 2px; padding: 8px 12px; }
+  .srt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .inl { display: flex; align-items: center; gap: 10px; } .inl input[type=range] { width: 120px; } #pct { min-width: 34px; text-align: right; font-size: 12px; opacity: .75; }
+  .key { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; opacity: .85; }
+  .key.err { color: #ff6b6b; border-color: #ff6b6b; opacity: 1; }
+  .sgn { margin: 4px 2px 0; font-size: 12px; opacity: .6; }
+  .ver { text-align: center; margin: 14px 0 6px; }
+  .sr input[type=color] { width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 2px; cursor: pointer; }
+  label.sr { cursor: pointer; }
 
   #app { transition: opacity .2s; }
   #app.faded { opacity: .35; }
@@ -203,7 +214,7 @@
   #app.full #body { padding: 18px 4px; border: 0; border-radius: 0; background: transparent; font-size: 16px; line-height: 1.75; }
   #app.full #body:focus { box-shadow: none; }
   #app.full #stat { text-align: center; opacity: .45; }
-  #app.full #settingsPage { grid-column: 2; grid-row: 2; width: 100%; max-width: 680px; box-sizing: border-box; padding: 20px 32px 24px; justify-self: center; }
+  #app.full #settingsPage { grid-column: 2; grid-row: 2; width: 100%; max-width: 560px; box-sizing: border-box; padding: 20px 32px 24px; justify-self: center; }
   #app.full .row .when { opacity: .45; }
   #app.full .row:hover .when { opacity: 0; }
   #app.full #count { display: none; } /* the "All" chip already shows the total */
@@ -346,20 +357,32 @@
   <!-- settings: its own page -->
   <div class="page" id="settingsPage" hidden>
     <h2><button class="ib" id="backBtn" title="Back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button> Settings</h2>
-    <div class="field"><span>Theme</span><div id="themeHost"></div></div>
-    <div class="field"><span>Accent</span><input id="accentIn" type="color"></div>
-    <div class="field col" id="locField">
-      <span>Notes location</span>
-      <code id="locPath"></code>
-      <div class="btns"><button class="btn sm" id="locChange" type="button">Change&hellip;</button><button class="btn sm" id="locOpen" type="button" title="Show notes.json in File Explorer">Open folder</button><button class="btn sm" id="locReset" type="button" hidden>Use default</button></div>
-      <div id="locMsg" hidden></div>
+    <div class="sgh">Appearance</div>
+    <div class="sg">
+      <div class="sr"><span>Theme</span><div id="themeHost"></div></div>
+      <div class="sr"><span>Accent</span><input id="accentIn" type="color"></div>
+      <div class="sr"><span>Opacity</span><span class="inl"><input id="op" type="range" min="10" max="100" step="1"><span id="pct"></span></span></div>
     </div>
-    <div class="field"><span>Keep above other windows</span><input id="onTopSw" class="switch" type="checkbox"></div>
-    <div class="field"><span>Fade when not in use</span><input id="fadeSw" class="switch" type="checkbox"></div>
-    <div class="field col"><span>Quick-add hotkey</span><span class="hint" id="hotkeyInfo"></span></div>
-    <div class="field col"><span>Export</span><div class="btns"><button class="btn" id="exportAll" type="button">Export all notes as Markdown&hellip;</button></div><div class="hint" id="exportMsg" hidden></div></div>
-    <div class="field col"><span style="display:flex;justify-content:space-between">Opacity <span id="pct"></span></span><input id="op" type="range" min="10" max="100" step="1"></div>
-    <div class="field"><span>Version</span><span class="hint" id="verInfo"></span></div>
+    <div class="sgh">Window</div>
+    <div class="sg">
+      <label class="sr"><span>Keep above other windows</span><input id="onTopSw" class="switch" type="checkbox"></label>
+      <label class="sr"><span>Fade when not in use</span><input id="fadeSw" class="switch" type="checkbox"></label>
+      <div class="sr"><span>Quick-add hotkey</span><span class="key" id="hotkeyInfo">Ctrl+Alt+N</span></div>
+    </div>
+    <div class="sgn">Click-through, which lets mouse clicks pass through the widget, is in the tray menu.</div>
+    <div class="sgh">Notes</div>
+    <div class="sg">
+      <div class="sr col" id="locField">
+        <div class="srt"><span>Location</span><span class="btns"><button class="btn sm" id="locChange" type="button">Change&hellip;</button><button class="btn sm" id="locOpen" type="button" title="Show notes.json in File Explorer">Open folder</button><button class="btn sm" id="locReset" type="button" hidden>Use default</button></span></div>
+        <code id="locPath"></code>
+        <div id="locMsg" hidden></div>
+      </div>
+      <div class="sr col">
+        <div class="srt"><span>Export all notes as Markdown</span><button class="btn sm" id="exportAll" type="button">Export&hellip;</button></div>
+        <div class="hint" id="exportMsg" hidden></div>
+      </div>
+    </div>
+    <div class="ver hint" id="verInfo"></div>
   </div>
   <div id="toast" hidden></div>
   <div id="slash" class="dd-list slash" hidden></div>
@@ -1530,7 +1553,7 @@
 
   async function showLocation() {
     locPath.textContent = customDir ? await join(customDir, 'notes.json') : await join(await appDataDir(), 'notes.json');
-    locReset.hidden = !customDir;
+    locPath.title = locPath.textContent; locReset.hidden = !customDir;
   }
 
   // Read notes and settings from the current store and show them.
@@ -1603,7 +1626,8 @@
       checkReminders();
       window.__TAURI__.core.invoke('hotkey_ok').then(ok => {
         window.__TAURI__.app.getVersion().then(v => { verInfo.textContent = 'Sigilpad ' + v; }).catch(() => {});
-        hotkeyInfo.textContent = ok ? 'Ctrl+Alt+N opens a new note from any app. Tray menu \u2192 Click-through lets mouse clicks pass through the widget.' : 'Ctrl+Alt+N is already used by another app, so the quick-add hotkey is off.';
+        hotkeyInfo.textContent = ok ? 'Ctrl+Alt+N' : 'In use elsewhere'; hotkeyInfo.classList.toggle('err', !ok);
+        hotkeyInfo.title = ok ? 'Opens a new note from any app.' : 'Ctrl+Alt+N is already used by another app, so the quick-add hotkey is off.';
       });
     } catch (err) {
       // Never show an empty note on a failed load: a later save would overwrite the real notes.
