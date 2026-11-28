@@ -63,11 +63,3 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('fullscreenchange', paintFs);
   paint();
 })();
-
-// ---- the real app in the frame: its expand button asks this page for more room ----
-window.addEventListener('message', e => {
-  if (e.origin !== location.origin || !e.data || e.data.sigilpad !== 'mode') return;
-  const sec = document.getElementById('try'), full = !!e.data.full;
-  sec.classList.toggle('is-full', full);
-  if (full) sec.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
-});

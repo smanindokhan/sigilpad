@@ -34,6 +34,7 @@
     <nav aria-label="Main">
       <a href="#try">Try it</a>
       <a href="#features">Features</a>
+      <a href="install/">Install</a>
       <a href="#faq">Questions</a>
     </nav>
     <div class="nav-act">
@@ -59,7 +60,7 @@
       <li>Windows 10 and 11</li>
       <li>No account, no tracking</li>
     </ul>
-    <p class="small" data-rise>Version 0.2.3, a 2.3 MB installer.</p>
+    <p class="small" data-rise>Version 0.2.3, a 2.3 MB installer. <a href="install/">How to install</a></p>
   </div>
   <div class="vframe" data-rise>
     <video id="vid" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg" width="1920" height="1080" aria-label="A 20-second tour of Sigilpad">
@@ -76,12 +77,14 @@
 <!-- try it: the widget, working -->
 <section class="try wrap" id="try" aria-labelledby="h-try">
   <div class="desk" id="desk" data-rise>
-    <iframe id="demo" src="demo/" title="Sigilpad, running live in your browser" width="340" height="452" loading="lazy"></iframe>
-    <noscript><img src="assets/widget.jpg" width="340" height="452" alt="The Sigilpad widget showing a note called Sunday dump"></noscript>
+    <div class="screen">
+      <iframe id="demo" src="demo/" title="Sigilpad, running live in your browser" width="340" height="452" loading="lazy"></iframe>
+      <noscript><img src="assets/widget.jpg" width="340" height="452" alt="The Sigilpad widget showing a note called Sunday dump"></noscript>
+    </div>
   </div>
   <div class="try-text">
     <h2 id="h-try" data-rise>Go on, try the real thing</h2>
-    <p data-rise>This is the actual app, running in your browser. Type a note, tick a box, change the theme in Settings, open the library or the board, or press expand for the full window. Nothing you do here is kept.</p>
+    <p data-rise>This is the actual app, running in your browser. Type a note, tick a box, change the theme in Settings, open the library or the board. The full-size window is only in the desktop app. Nothing you do here is kept.</p>
   </div>
 </section>
 
@@ -90,15 +93,15 @@
   <h2 id="h-feat" data-rise>Sort it when you are ready</h2>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>Tags, and folders inside folders</h3><p>Work holds Clients, Clients holds each client. Folders go three levels deep, and a folder shows everything below it.</p></div>
-    <img src="assets/e2.jpg" width="1600" height="860" loading="lazy" alt="The library sidebar with a Work folder, a Clients subfolder, tags and notes">
+    <img src="assets/e2.jpg" width="2000" height="1240" loading="lazy" alt="The library sidebar with a Work folder, a Clients subfolder, tags and notes">
   </article>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>A board for the chaos</h3><p>Notes become cards. Drag them anywhere, line them up with Tidy up, zoom out to see the lot.</p></div>
-    <img src="assets/e3.jpg" width="1600" height="860" loading="lazy" alt="The board view: eight note cards colour-coded by tag, with the zoom control">
+    <img src="assets/e3.jpg" width="2080" height="1240" loading="lazy" alt="The board view: eight note cards colour-coded by tag, with the zoom control">
   </article>
   <article class="feat" data-rise>
     <div class="feat-text"><h3>Lock it. Remind yourself.</h3><p>A password on the private notes, encrypted on disk. A Windows notification when something is due.</p></div>
-    <img src="assets/e4.jpg" width="1600" height="860" loading="lazy" alt="The note menu open, offering folder, tag, reminder, lock and export">
+    <img src="assets/e4.jpg" width="2000" height="1240" loading="lazy" alt="The note menu open, offering folder, tag, reminder, lock and export">
   </article>
 </section>
 
@@ -125,7 +128,7 @@
   <div class="tiles">
     <details name="faq" data-rise open><summary>Do I need an account?</summary><p>No. There is no sign-up and nothing is sent anywhere. Your notes live in one file on your computer.</p></details>
     <details name="faq" data-rise><summary>Where are my notes saved?</summary><p>In %APPDATA%\com.sigilpad.app\notes.json. Settings has a button that opens the folder and another that moves it, for example into a synced folder.</p></details>
-    <details name="faq" data-rise><summary>Windows says the publisher is unknown.</summary><p>The installer is not code-signed yet. Choose More info, then Run anyway. It installs for your user only.</p></details>
+    <details name="faq" data-rise><summary>Windows says the publisher is unknown.</summary><p>The installer is not code-signed yet. Choose More info, then Run anyway. It installs for your user only. <a href="install/">Step by step</a>.</p></details>
     <details name="faq" data-rise><summary>Can I get my notes out?</summary><p>Yes. Export one note as Markdown from its menu, or all of them from Settings.</p></details>
     <details name="faq" data-rise><summary>Mac or Linux?</summary><p>Not yet. Sigilpad is Windows 10 and 11 only for now.</p></details>
   </div>
@@ -142,10 +145,20 @@
 
 </main>
 
-<footer class="wrap foot">
-  <span>A notes widget for Windows</span>
-  <nav aria-label="Footer"><a href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a><a href="https://github.com/smanindokhan/sigilpad">GitHub</a></nav>
-  <span class="r">2026</span>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="./"><img src="assets/book.png" width="32" height="32" alt=""><span>Sigilpad</span></a>
+    <nav aria-label="Footer">
+      <a href="#try">Try it</a>
+      <a href="#features">Features</a>
+      <a href="install/">Install guide</a>
+      <a href="#faq">Questions</a>
+      <a href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a>
+      <a href="https://github.com/smanindokhan/sigilpad">GitHub</a>
+      <a href="https://github.com/smanindokhan/sigilpad/issues">Report a problem</a>
+    </nav>
+  </div>
+  <div class="wrap foot-end"><span>2026 Sigilpad</span><span>A notes widget for Windows, made with Tauri</span></div>
 </footer>
 
 <script src="app.js"></script>

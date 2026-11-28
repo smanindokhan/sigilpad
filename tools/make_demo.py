@@ -25,6 +25,16 @@ assert src.startswith('<!doctype html>\n<meta charset="utf-8">')
 out = src.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + head, 1)
 assert 'tauri-shim.js' in out
 
+# The full-size window needs a real window, so in the browser demo its button is locked and says so.
+lock_css = '<style>#modeBtn { opacity: .45; cursor: not-allowed; }</style>\n'
+lock_js = '''<script>
+  modeBtn.onclick = () => toastMsg('The full-size window is available in the desktop app.');
+  modeBtn.title = 'Full-size window: available in the desktop app';
+</script>
+'''
+assert out.rstrip().endswith('</script>')
+out = out.rstrip('\n') + '\n' + lock_css + lock_js
+
 demo = os.path.join(root, 'site', 'demo')
 os.makedirs(demo, exist_ok=True)
 open(os.path.join(demo, 'index.html'), 'w', encoding='utf-8', newline='').write(out)

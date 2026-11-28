@@ -46,7 +46,7 @@ Also: `Ctrl+Alt+N` quick capture from any app, search, slash menu, always on top
 
 ## Install
 
-[**Download Sigilpad for Windows**](https://github.com/smanindokhan/sigilpad/releases/latest) and run `Sigilpad.exe`. It is not code-signed yet, so if Windows SmartScreen warns, choose **More info**, then **Run anyway**.
+[**Download Sigilpad for Windows**](https://github.com/smanindokhan/sigilpad/releases/latest) and run `Sigilpad.exe` ([step-by-step guide](https://sigilpad.anindo.dev/install/)). It is not code-signed yet, so if Windows SmartScreen warns, choose **More info**, then **Run anyway**.
 
 Your notes live in one file, `%APPDATA%\com.sigilpad.app\notes.json`. **Settings** has an **Open folder** button and a way to move it.
 
