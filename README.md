@@ -7,8 +7,17 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg)
 ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg)
-![Version](https://img.shields.io/badge/version-0.2.0-green.svg)
+![Version](https://img.shields.io/badge/version-0.2.1-green.svg)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg)
+
+<p align="center">
+  <a href="https://sigilpad.anindo.dev"><img src="site/assets/poster.jpg" width="640" alt="Sigilpad: a notes widget that lives on your desktop. Click for the 20-second video on the website."></a>
+</p>
+
+<p align="center">
+  <a href="https://sigilpad.anindo.dev">Website</a> and a 20-second video &middot;
+  <a href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/editor.png" width="340" alt="Sigilpad: a note with a heading, checkbox lines and a coloured code block, open on a tab">
@@ -28,7 +37,7 @@ A small desktop notes widget for Windows: a dumping ground for text that sits on
 - **Sort.** Recent, Title A-Z, Reminder, or My order (drag rows to arrange them). Pinned notes always come first.
 - **Tags.** Add tags to a note, then filter the library by one or more.
 - **Folders, nested.** Folders can hold subfolders up to three levels deep. Choosing a folder shows its notes and everything below it. Drag a row onto a folder chip to file it. Deleting a folder moves its notes and subfolders up one level.
-- **Board.** Notes as cards on a dotted canvas. Drag cards anywhere, use **Tidy up** to line them up by folder, and zoom from 40% to 160% with the `-` / `+` buttons or Ctrl + scroll.
+- **Board.** Notes as cards on a dotted canvas. Drag cards anywhere, use **Tidy up** to line them up by folder, and zoom from 40% to 160% with the `-` / `+` buttons or Ctrl + scroll. The widget's board has its own folder and tag chips, so you can filter the cards without the sidebar.
 - **Reminders.** Set a time on a note and Windows shows a notification when it is due, even if the widget is hidden.
 - **Lock a note.** Encrypt a note with a password (AES-GCM, key from PBKDF2). The text is stored encrypted and the title stays readable. If you forget the password the note cannot be recovered.
 - **Export.** One note as Markdown from its menu, or all notes from Settings.
@@ -70,7 +79,7 @@ To build it:
 
 ## Install
 
-**[Download Sigilpad for Windows](https://github.com/smanindokhan/sigilpad/releases/latest)**, then run the installer. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
+**[Download Sigilpad for Windows](https://github.com/smanindokhan/sigilpad/releases/latest)**, then run `Sigilpad.exe`. It is not code-signed, so Windows SmartScreen may show an "unknown publisher" warning: choose **More info**, then **Run anyway**.
 
 To build it yourself instead, see Development below.
 
@@ -89,7 +98,7 @@ Build output goes to `src-tauri/target`, which Git ignores. The installer ends u
 
 By default, in `%APPDATA%\com.sigilpad.app\notes.json`. Notes and settings (theme, accent, opacity, folders, sort order, board zoom) live together in that one file. The window position is stored next to it.
 
-In **Settings → Notes location** you can pick another folder. Sigilpad copies your notes there and saves there from then on; if the folder already holds notes it asks whether to use them or replace them, and the old file is left where it was. A small `location.json` in the default folder remembers the choice.
+**Settings → Notes location** shows the path, has an **Open folder** button that shows the file in File Explorer, and lets you pick another folder. If you change it, Sigilpad copies your notes there and saves there from then on; if the folder already holds notes it asks whether to use them or replace them, and the old file is left where it was. A small `location.json` in the default folder remembers the choice.
 
 ## License
 

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigilpad: a spellbook for stray thoughts</title>
+<meta name="description" content="Sigilpad is a free notes widget for Windows. Dump text, code and checklists into it, then sort them with tabs, tags, folders inside folders and a board.">
+<link rel="canonical" href="https://sigilpad.anindo.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sigilpad">
+<meta property="og:url" content="https://sigilpad.anindo.dev/">
+<meta property="og:title" content="Sigilpad: a spellbook for stray thoughts">
+<meta property="og:description" content="A notes widget that lives on your desktop. Dump anything in, sort it later. Free for Windows.">
+<meta property="og:image" content="https://sigilpad.anindo.dev/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Sigilpad widget with a note being typed, beside the pixel spellbook icon">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sigilpad: a spellbook for stray thoughts">
+<meta name="twitter:description" content="A notes widget that lives on your desktop. Free for Windows.">
+<meta name="twitter:image" content="https://sigilpad.anindo.dev/assets/og.jpg">
+<link rel="icon" href="assets/book.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="assets/book.png" width="32" height="32" alt=""><span>Sigilpad</span></a>
+    <nav aria-label="Main">
+      <a href="#try">Try it</a>
+      <a href="#features">Features</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div class="nav-act">
+      <a class="btn btn-s btn-2" href="https://github.com/smanindokhan/sigilpad" aria-label="Sigilpad on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+      <a class="btn btn-s" href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- hero: the video does the talking -->
+<section class="hero wrap" aria-labelledby="h-hero">
+  <div class="hero-text">
+    <h1 id="h-hero" data-rise>A spellbook for stray thoughts</h1>
+    <p data-rise>A notes widget on your desktop. Dump anything in, sort it later.</p>
+    <div class="actions" data-rise>
+      <a class="btn" href="https://github.com/smanindokhan/sigilpad/releases/latest">Download for Windows</a>
+      <a class="btn btn-2" href="#try">Try the widget</a>
+    </div>
+    <ul class="trust" data-rise>
+      <li>Free to use</li>
+      <li>Windows 10 and 11</li>
+      <li>No account, no tracking</li>
+    </ul>
+    <p class="small" data-rise>Version 0.2.1, a 2.3 MB installer.</p>
+  </div>
+  <div class="vframe" data-rise>
+    <video id="vid" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg" width="1920" height="1080" aria-label="A 20-second tour of Sigilpad">
+      <source src="assets/sigilpad.mp4" type="video/mp4">
+    </video>
+    <div class="vctl">
+      <button class="vbtn" id="vpause" type="button" aria-label="Pause the video"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg></button>
+      <button class="vpill" id="vsound" type="button">Tap for sound</button>
+    </div>
+    <button class="vbtn vfs" id="vfs" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</section>
+
+<!-- try it: the widget, working -->
+<section class="try wrap" id="try" aria-labelledby="h-try">
+  <div class="well" data-rise>
+    <div class="widget" data-ui id="widget">
+      <div class="w-bar"><svg class="w-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="w-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><b>Sigilpad</b><span class="w-sp"></span><svg class="w-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></div>
+      <div class="w-tabs" role="tablist">
+        <button class="w-plus" type="button" aria-label="New note">+</button>
+        <button class="w-tab on" type="button" role="tab" data-tab="0">Sunday dump</button>
+        <button class="w-tab" type="button" role="tab" data-tab="1">Groceries</button>
+      </div>
+      <div class="w-title" id="w-title">Sunday dump</div>
+      <div class="w-tags" id="w-tags"></div>
+      <div class="w-body" id="w-body" contenteditable="true" spellcheck="false" aria-label="Try typing in the note"></div>
+      <div class="w-stat" id="w-stat"></div>
+    </div>
+    <noscript><img src="assets/widget.jpg" width="340" height="452" alt="The Sigilpad widget showing a note called Sunday dump"></noscript>
+  </div>
+  <div class="try-text">
+    <h2 id="h-try" data-rise>Go on, type in it</h2>
+    <p data-rise>That is the real widget, rebuilt in this page. Type a line, tick a box, add a tag, flip to the other note. On your desktop it also takes pictures, code blocks and a slash menu.</p>
+  </div>
+</section>
+
+<!-- features -->
+<section class="features wrap" id="features" aria-labelledby="h-feat">
+  <h2 id="h-feat" data-rise>Sort it when you are ready</h2>
+  <article class="feat" data-rise>
+    <div class="feat-text"><h3>Tags, and folders inside folders</h3><p>Work holds Clients, Clients holds each client. Folders go three levels deep, and a folder shows everything below it.</p></div>
+    <img src="assets/e2.jpg" width="1600" height="860" loading="lazy" alt="The library sidebar with a Work folder, a Clients subfolder, tags and notes">
+  </article>
+  <article class="feat" data-rise>
+    <div class="feat-text"><h3>A board for the chaos</h3><p>Notes become cards. Drag them anywhere, line them up with Tidy up, zoom out to see the lot.</p></div>
+    <img src="assets/e3.jpg" width="1600" height="860" loading="lazy" alt="The board view: eight note cards colour-coded by tag, with the zoom control">
+  </article>
+  <article class="feat" data-rise>
+    <div class="feat-text"><h3>Lock it. Remind yourself.</h3><p>A password on the private notes, encrypted on disk. A Windows notification when something is due.</p></div>
+    <img src="assets/e4.jpg" width="1600" height="860" loading="lazy" alt="The note menu open, offering folder, tag, reminder, lock and export">
+  </article>
+</section>
+
+<!-- the box -->
+<section class="box wrap" aria-labelledby="h-box">
+  <h2 id="h-box" data-rise>Small, local, yours</h2>
+  <ul class="facts">
+    <li data-rise><span>Quick capture</span><em>Ctrl+Alt+N from any app</em></li>
+    <li data-rise><span>On your desktop</span><em>always on top, fade, click-through</em></li>
+    <li data-rise><span>Full-size window</span><em>one click, one click back</em></li>
+    <li data-rise><span>Writing</span><em>bold, headings, checklists, code, pictures</em></li>
+    <li data-rise><span>Themes</span><em>Glass, Dark, Light, Paper, AMOLED</em></li>
+    <li data-rise><span>Getting out</span><em>export to Markdown</em></li>
+    <li data-rise><span>Storage</span><em>one notes.json you can move</em></li>
+    <li data-rise><span>Installer</span><em>about 2 MB, no admin rights</em></li>
+    <li data-rise><span>Platform</span><em>Windows 10 and 11</em></li>
+    <li data-rise><span>Reminders</span><em>a Windows notification when due</em></li>
+  </ul>
+</section>
+
+<!-- faq -->
+<section class="faq wrap" id="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq" data-rise>Questions</h2>
+  <div class="tiles">
+    <details name="faq" data-rise open><summary>Do I need an account?</summary><p>No. There is no sign-up and nothing is sent anywhere. Your notes live in one file on your computer.</p></details>
+    <details name="faq" data-rise><summary>Where are my notes saved?</summary><p>In %APPDATA%\com.sigilpad.app\notes.json. Settings has a button that opens the folder and another that moves it, for example into a synced folder.</p></details>
+    <details name="faq" data-rise><summary>Windows says the publisher is unknown.</summary><p>The installer is not code-signed yet. Choose More info, then Run anyway. It installs for your user only.</p></details>
+    <details name="faq" data-rise><summary>Can I get my notes out?</summary><p>Yes. Export one note as Markdown from its menu, or all of them from Settings.</p></details>
+    <details name="faq" data-rise><summary>Mac or Linux?</summary><p>Not yet. Sigilpad is Windows 10 and 11 only for now.</p></details>
+  </div>
+</section>
+
+<!-- cta -->
+<section class="cta" aria-labelledby="h-cta">
+  <div class="wrap cta-in">
+    <img class="cta-book" src="assets/book.png" width="96" height="96" alt="The Sigilpad pixel-art spellbook">
+    <h2 id="h-cta" data-rise>Give your thoughts somewhere to land</h2>
+    <a class="btn" data-rise href="https://github.com/smanindokhan/sigilpad/releases/latest">Download for Windows</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap foot">
+  <span>A notes widget for Windows</span>
+  <nav aria-label="Footer"><a href="https://github.com/smanindokhan/sigilpad/releases/latest">Download</a><a href="https://github.com/smanindokhan/sigilpad">GitHub</a></nav>
+  <span class="r">2026</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

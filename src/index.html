@@ -225,19 +225,22 @@
   .tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
   .tag svg { width: 11px; height: 11px; }
   button.tag { opacity: .75; } button.tag.on { opacity: 1; box-shadow: inset 0 0 0 1px var(--accent); }
-  #tagstrip { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
-  #tagstrip .tag { flex: none; }
-  #fstrip, .fsub { display: flex; gap: 4px; overflow-x: auto; flex: none; scrollbar-width: none; padding-bottom: 2px; }
+  #bfilters { display: flex; flex-direction: column; gap: 6px; flex: none; }
+  #app.full #bfilters { display: none; } /* the sidebar already carries them */
+  #tagstrip, #btagstrip { display: flex; gap: 4px; flex: none; overflow-x: auto; scrollbar-width: none; }
+  #tagstrip .tag, #btagstrip .tag { flex: none; }
+  #fstrip, #bfstrip, .fsub { display: flex; gap: 4px; overflow-x: auto; flex: none; scrollbar-width: none; padding-bottom: 2px; }
   .fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; opacity: .75; }
   .fchip small { opacity: .55; }
   .fchip.on { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-  #fsubs { display: flex; flex-direction: column; gap: 4px; flex: none; } #fsubs:empty { display: none; }
+  #fsubs, #bfsubs { display: flex; flex-direction: column; gap: 4px; flex: none; } #fsubs:empty, #bfsubs:empty { display: none; }
   .fsub { margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--line); }
   .fchip.in { opacity: 1; border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
   #zoomctl { margin-left: auto; display: inline-flex; align-items: center; height: 30px; box-sizing: border-box; padding: 0 2px; border: 1px solid var(--line); border-radius: 8px; }
   #zoomctl .ib { width: 26px; height: 26px; }
   #zoomctl .btn { min-height: 26px; height: 26px; min-width: 46px; padding: 0 4px; border: 0; background: transparent; font-size: 12.5px; }
   #zoomctl .btn:hover { background: var(--hover); }
+  #bcount, #tidy { white-space: nowrap; }
   #tidy { height: 30px; padding: 0 12px; background: transparent; font-size: 12.5px; }
   #tidy:hover { background: var(--hover); }
   .fchip.drop { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
@@ -336,6 +339,7 @@
   <!-- board: every note as a card you can drag around -->
   <div class="page" id="board" hidden>
     <h2>Board <small id="bcount"></small><span id="zoomctl"><button class="ib" id="zoomOut" type="button" title="Zoom out (Ctrl + scroll)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="btn" id="zoomVal" type="button" title="Reset zoom to 100%">100%</button><button class="ib" id="zoomIn" type="button" title="Zoom in (Ctrl + scroll)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span><button class="btn" id="tidy" type="button" style="margin-left:8px" title="Line the cards up in columns by folder">Tidy up</button></h2>
+    <div id="bfilters"><div id="bfstrip"></div><div id="bfsubs"></div><div id="btagstrip"></div></div>
     <div id="canvas"><div id="plane"></div></div>
   </div>
 
@@ -762,7 +766,8 @@
   const refreshLists = () => { renderLibrary(); if (view === 'board') renderBoard(); };
   function clearFilters() { q.value = ''; tagFilter.clear(); settings.folderFilter = 'all'; saveSettings(); refreshLists(); }
 
-  function renderFolders() {
+  function renderFolders() { paintFolders(fstrip, fsubs); paintFolders(bfstrip, bfsubs); }
+  function paintFolders(fstrip, fsubs) {
     fstrip.replaceChildren(); fsubs.replaceChildren();
     const cur = settings.folderFilter, path = cur === 'all' || cur === 'none' ? [] : folderPathIds(cur);
     const chip = (id, label, count) => {
@@ -808,7 +813,8 @@
     saveSettings(); persist(); refreshLists();
     toastMsg(`Deleted folder \u201c${f.name}\u201d`, 'Undo', () => { settings.folders.splice(at, 0, f); moved.forEach(n => { n.folder = f.id; }); sub.forEach(k => { k.parent = f.id; }); settings.folderFilter = wasFilter; saveSettings(); persist(); refreshLists(); });
   }
-  function renderTagStrip() {
+  function renderTagStrip() { paintTags(tagstrip); paintTags(btagstrip); }
+  function paintTags(tagstrip) {
     tagstrip.replaceChildren();
     const tags = allTags(); tagstrip.hidden = !tags.length;
     for (const [t, c] of tags) {
@@ -1058,16 +1064,24 @@
     const r = canvas.getBoundingClientRect();
     setZoom(zoomOf() * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
+  let lastBoardKey = '';
   function renderBoard() {
     const shown = sorted(visibleNotes());
     const filtered = shown.length !== notes.length;
-    bcount.textContent = filtered ? `${shown.length} of ${notes.length} (filtered, click to clear)` : `${notes.length} note${notes.length === 1 ? '' : 's'}`;
+    bcount.textContent = filtered ? `${shown.length} of ${notes.length}` : `${notes.length} note${notes.length === 1 ? '' : 's'}`; bcount.title = filtered ? 'Filtered. Click to clear the filters.' : '';
     bcount.style.cursor = filtered ? 'pointer' : ''; bcount.onclick = filtered ? clearFilters : null;
     if (placeNew(shown)) persist();
     plane.replaceChildren();
     let w = 600, h = 400;
     for (const n of shown) { plane.append(boardCard(n)); w = Math.max(w, n.pos.x + CARD_W + 160); h = Math.max(h, n.pos.y + CARD_H + 160); }
     plane.style.width = w + 'px'; plane.style.height = h + 'px'; paintZoom();
+    // when the filters change, bring the first card that is left into view
+    const key = settings.folderFilter + '|' + [...tagFilter].join() + '|' + q.value.trim();
+    if (key !== lastBoardKey) {
+      lastBoardKey = key;
+      if (filtered && shown.length) { canvas.scrollLeft = Math.max(0, Math.min(...shown.map(n => n.pos.x)) - GAP) * zoomOf(); canvas.scrollTop = Math.max(0, Math.min(...shown.map(n => n.pos.y)) - GAP) * zoomOf(); }
+      else { canvas.scrollLeft = 0; canvas.scrollTop = 0; }
+    }
     if (!shown.length) plane.append(mk('div', { id: 'empty', style: 'position:absolute;left:20px;top:10px' }, mk('div', { textContent: notes.length ? 'Nothing matches these filters' : 'No notes yet' }), notes.length ? mk('button', { className: 'btn', type: 'button', textContent: 'Clear filters', onclick: clearFilters }) : mk('button', { className: 'btn', type: 'button', textContent: 'New note', onclick: newNote })));
   }
   function boardCard(n) {
