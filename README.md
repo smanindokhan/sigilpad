@@ -7,7 +7,7 @@
 **A spellbook for stray thoughts.**<br>
 A small notes widget for Windows that lives on your desktop, remembers where you put it, and starts with Windows.
 
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg?style=flat-square) ![Version](https://img.shields.io/badge/version-0.2.3-green.svg?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg?style=flat-square) ![Version](https://img.shields.io/badge/version-0.2.4-green.svg?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=flat-square)
 
 <a href="https://sigilpad.anindo.dev"><img src="docs/sigilpad.gif" width="640" alt="Sigilpad: a note typing itself on the desktop widget, then the library, the board and the note menu"></a>
 
@@ -60,6 +60,13 @@ Built with Tauri 2 and one plain HTML file, [`src/index.html`](src/index.html). 
 cargo tauri dev      # run with live reload
 .\build.ps1          # release build, installer at src-tauri\target\release\bundle\nsis\Sigilpad.exe
 ```
+
+### Releasing an update
+
+The app checks the latest GitHub release for `latest.json` and installs the newer `Sigilpad.exe` it points to. The installer is signed with a private key kept at `~\.tauri\sigilpad.key`. It is not in the repository: back it up, because without it installed copies can no longer update.
+
+1. Raise `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then run `.\build.ps1 -Notes "What changed"`.
+2. Create the release on GitHub and upload **both** `Sigilpad.exe` and `latest.json` from `src-tauri\target\release\bundle\nsis\`.
 
 <br>
 

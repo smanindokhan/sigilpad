@@ -1,6 +1,6 @@
 [package]
 name = "sigilpad"
-version = "0.2.3"
+version = "0.2.4"
 description = "Sigilpad: a desktop notes widget"
 authors = ["you"]
 license = "MIT"
@@ -28,3 +28,6 @@ tauri-plugin-autostart = "2.7.0"
 tauri-plugin-dialog = "2.8.4"
 tauri-plugin-notification = "2.8.1"
 tauri-plugin-global-shortcut = "2.4.1"
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-updater = "2.14.1"

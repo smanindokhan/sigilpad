@@ -382,6 +382,17 @@
         <div class="hint" id="exportMsg" hidden></div>
       </div>
     </div>
+    <div id="updSec">
+      <div class="sgh">Updates</div>
+      <div class="sg">
+        <label class="sr"><span>Check for updates at start</span><input id="updSw" class="switch" type="checkbox"></label>
+        <div class="sr col">
+          <div class="srt"><span>Sigilpad</span><button class="btn sm" id="updBtn" type="button">Check now</button></div>
+          <div class="hint" id="updMsg" hidden></div>
+        </div>
+      </div>
+      <div class="sgn">Checking asks github.com for the newest version. Nothing else is sent.</div>
+    </div>
     <div class="ver hint" id="verInfo"></div>
   </div>
   <div id="toast" hidden></div>
@@ -1506,6 +1517,30 @@
   window.addEventListener('blur', () => { focused = false; paintFade(); if (raised && !settings.onTop) { raised = false; applyWindow(); } });
   onTopSw.onchange = () => { settings.onTop = onTopSw.checked; saveSettings(); applyWindow(); };
   fadeSw.onchange = () => { settings.fade = fadeSw.checked; saveSettings(); paintFade(); };
+  updSw.onchange = () => { settings.autoUpdate = updSw.checked; saveSettings(); };
+
+  // ---- updates: the installer comes from the latest GitHub release and is checked against the key in tauri.conf.json ----
+  const updater = window.__TAURI__.updater;
+  let installing = false;
+  async function checkUpdate(manual) {
+    if (installing) return;
+    const say = t => { updMsg.textContent = t; updMsg.hidden = false; };
+    if (manual) say('Checking…');
+    try {
+      const u = await updater.check();
+      if (!u) { if (manual) say('You have the latest version.'); return; }
+      const go = async () => {
+        installing = true; updBtn.disabled = true; say(`Downloading ${u.version}… Sigilpad restarts when it is done.`);
+        try { await store.save(); await u.downloadAndInstall(); }
+        catch (err) { installing = false; updBtn.disabled = false; say('The update failed: ' + err); }
+      };
+      say(`Version ${u.version} is available.`);
+      updBtn.textContent = 'Install ' + u.version; updBtn.onclick = go;
+      if (!manual) toastMsg(`Sigilpad ${u.version} is available`, 'Install', go);
+    } catch (err) { if (manual) say('Could not check: ' + err); }
+  }
+  updBtn.onclick = () => checkUpdate(true);
+  if (!updater) updSec.hidden = true;
   // Ctrl+Alt+N from any app raises the widget (done in Rust) and lands here to start a note; it drops back to the desktop layer on blur.
   window.__TAURI__.event.listen('quick-add', () => { if (isFull) applyWindow(); else raised = true; newNote(); });
   // Expand: remember where the widget is, then become a normal maximized window. Collapse: put the widget back exactly there.
@@ -1570,7 +1605,7 @@
     current = null;
     settings = { ...DEFAULTS, ...(await store.get('settings')) };
     themeDd.setValue(THEMES[settings.theme] ? settings.theme : 'glass'); accentIn.value = settings.accent; op.value = settings.opacity;
-    onTopSw.checked = !!settings.onTop; fadeSw.checked = !!settings.fade;
+    onTopSw.checked = !!settings.onTop; fadeSw.checked = !!settings.fade; updSw.checked = settings.autoUpdate !== false;
     settings.folders = Array.isArray(settings.folders) ? settings.folders : [];
     for (const f of settings.folders) if (f.parent && !folderById(f.parent)) f.parent = null;
     if (settings.folderFilter !== 'all' && settings.folderFilter !== 'none' && !settings.folders.some(f => f.id === settings.folderFilter)) settings.folderFilter = 'all';
@@ -1624,6 +1659,7 @@
       if (settings.full) await setMode(true, { capture: false }); else modeBtn.innerHTML = ICON_EXPAND;
       await showLocation();
       checkReminders();
+      if (updater && settings.autoUpdate !== false) setTimeout(() => checkUpdate(false), 5000);
       window.__TAURI__.core.invoke('hotkey_ok').then(ok => {
         window.__TAURI__.app.getVersion().then(v => { verInfo.textContent = 'Sigilpad ' + v; }).catch(() => {});
         hotkeyInfo.textContent = ok ? 'Ctrl+Alt+N' : 'In use elsewhere'; hotkeyInfo.classList.toggle('err', !ok);

@@ -33,8 +33,13 @@ fn hotkey_ok(state: tauri::State<'_, HotkeyOk>) -> bool {
 }
 
 // Writes a file the user picked in a save dialog (used by the Markdown export).
+// Only .md files: the page supplies the path, so this keeps a bug in the page from writing anything else to disk.
 #[tauri::command]
 fn save_text(path: String, contents: String) -> Result<(), String> {
+    let is_md = std::path::Path::new(&path).extension().is_some_and(|e| e.eq_ignore_ascii_case("md"));
+    if !is_md {
+        return Err("Only .md files can be saved.".into());
+    }
     std::fs::write(path, contents).map_err(|e| e.to_string())
 }
 
@@ -133,6 +138,7 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(HotkeyOk(AtomicBool::new(false)))
         .invoke_handler(tauri::generate_handler![hotkey_ok, save_text, show_in_folder, get_geometry, set_mode, win_minimize, win_toggle_max, win_hide])
