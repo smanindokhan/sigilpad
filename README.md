@@ -9,7 +9,7 @@ A small notes widget for Windows that lives on your desktop, remembers where you
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue.svg?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-orange.svg?style=flat-square) ![Version](https://img.shields.io/badge/version-0.2.4-green.svg?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=flat-square)
 
-<a href="https://sigilpad.anindo.dev"><img src="docs/sigilpad.gif" width="640" alt="Sigilpad: a note typing itself on the desktop widget, then the library, the board and the note menu"></a>
+<a href="https://sigilpad.anindo.dev"><img src="docs/sigilpad.gif" width="640" alt="Sigilpad tour: rich text, checklists, code in colour, pictures, five themes, lock and reminders, folders and tags, the board"></a>
 
 <br>
 
@@ -40,7 +40,7 @@ A small notes widget for Windows that lives on your desktop, remembers where you
 </tr>
 </table>
 
-Also: `Ctrl+Alt+N` quick capture from any app, search, slash menu, always on top, click-through, export to Markdown, tray icon, starts with Windows.
+Also: a hotkey for quick capture from any app, search, slash menu, always on top, click-through, export to Markdown, tray icon, starts with Windows.
 
 <br>
 

@@ -11,5 +11,5 @@
 - Platform: Windows 10 and 11 only
 - Price: free
 - Storage: one notes.json in %APPDATA%\com.sigilpad.app
-- Features: tags, folders three levels deep, board view, five themes, password-locked notes, reminders, Markdown export, Ctrl+Alt+N quick capture
+- Features: tags, folders three levels deep, board view, five themes, password-locked notes, reminders, Markdown export, hotkey quick capture
 - Source and downloads: https://github.com/smanindokhan/sigilpad
